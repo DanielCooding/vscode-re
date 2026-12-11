@@ -36,37 +36,15 @@ let backStack = [], fwdStack = [], navigating = false;
 let selectedTree = null; /* {path, kind} — item focado/selecionado no Explorador (alvo do F2/Delete) */
 let closedStack = [];
 
-/* Persistência do workspace (conteúdo, abas, pastas vazias, commits) no localStorage. */
+/* Sessão efêmera por design: o projeto NÃO persiste entre aberturas.
+   Nada de workspace no localStorage — cada abertura começa do estado inicial
+   (demo virtual ou cópia de sessão no servidor, apagada ao fechar a aba).
+   Só preferências (tema/fonte/token/url do servidor) ficam no navegador. */
 const WS_KEY = "mini-code-workspace-v1";
-function persistWorkspace() {
-  try {
-    syncActiveToFile();
-    const data = {
-      files: Object.fromEntries(Object.entries(files).map(([p, f]) => [p, { content: f.content, dirty: !!f.dirty }])),
-      openTabs, active, emptyFolders: [...emptyFolders], commits: commits.slice(-30),
-      timeline: timeline.slice(-30), cwd,
-    };
-    localStorage.setItem(WS_KEY, JSON.stringify(data));
-  } catch (e) { /* cota cheia: mantém a sessão em memória */ }
-}
+function persistWorkspace() { /* intencionalmente vazio: sessão efêmera */ }
 let wsTimer = null;
 function schedulePersist() { clearTimeout(wsTimer); wsTimer = setTimeout(persistWorkspace, 300); }
-function loadStoredWorkspace() {
-  try {
-    const raw = localStorage.getItem(WS_KEY);
-    if (!raw) return false;
-    const d = JSON.parse(raw);
-    if (!d.files || !Object.keys(d.files).length) return false;
-    files = Object.fromEntries(Object.entries(d.files).map(([p, f]) => [p, { content: f.content || "", handle: null, dirty: !!f.dirty }]));
-    openTabs = (d.openTabs || []).filter((p) => p === WELCOME || files[p]);
-    active = d.active && (d.active === WELCOME || files[d.active]) ? d.active : (openTabs[0] || null);
-    emptyFolders = new Set(d.emptyFolders || []);
-    commits = d.commits || [];
-    timeline = d.timeline || [];
-    cwd = d.cwd || "";
-    return true;
-  } catch (e) { return false; }
-}
+function loadStoredWorkspace() { return false; }
 function resetWorkspace() {
   localStorage.removeItem(WS_KEY);
   location.reload();
@@ -75,6 +53,19 @@ function resetWorkspace() {
 /* ---------- ponte com o terminal_server.py (terminal real no PC do usuário) ---------- */
 let serverMode = false;
 let serverRootName = "";
+function getSessionId() {
+  try {
+    let sid = sessionStorage.getItem("mini-code-sid");
+    if (!sid || !/^[a-f0-9]{32}$/.test(sid)) {
+      sid = window.crypto && crypto.randomUUID
+        ? crypto.randomUUID().replace(/-/g, "")
+        : Array.from(crypto.getRandomValues(new Uint8Array(16))).map((b) => b.toString(16).padStart(2, "0")).join("");
+      sessionStorage.setItem("mini-code-sid", sid);
+    }
+    return sid;
+  } catch (e) { return ""; }
+}
+const SESSION_ID = getSessionId();
 function serverBase() {
   let fromParam = "";
   try {
@@ -102,6 +93,7 @@ function setTermModeUI() {
 async function serverFetch(path, opts) {
   const headers = { "Content-Type": "application/json" };
   if (settings.serverToken) headers["X-Mini-Code-Token"] = settings.serverToken;
+  if (SESSION_ID) headers["X-Mini-Code-Session"] = SESSION_ID;
   const res = await fetch(serverBase() + path, { ...(opts || {}), headers: { ...headers, ...((opts && opts.headers) || {}) } });
   let data = null;
   try { data = await res.json(); } catch (e) { /* corpo não-JSON */ }
@@ -116,6 +108,7 @@ async function detectServer() {
     try {
       const headers = {};
       if (settings.serverToken) headers["X-Mini-Code-Token"] = settings.serverToken;
+      if (SESSION_ID) headers["X-Mini-Code-Session"] = SESSION_ID;
       const res = await fetch(serverBase() + "/api/ping", { headers, signal: ctrl.signal });
       if (res.status === 401) return "unauthorized";
       if (!res.ok) return { state: "not-server" };
@@ -209,6 +202,18 @@ async function refreshServerWorkspacePreserve() {
 async function apiWriteServer(path, content) {
   return serverFetch("/api/write", { method: "POST", body: JSON.stringify({ path, content }) });
 }
+window.addEventListener("pagehide", () => {
+  if (!serverMode || !SESSION_ID) return;
+  try {
+    const headers = { "Content-Type": "application/json" };
+    if (settings.serverToken) headers["X-Mini-Code-Token"] = settings.serverToken;
+    headers["X-Mini-Code-Session"] = SESSION_ID;
+    fetch(serverBase() + "/api/session/delete", {
+      method: "POST", keepalive: true, headers,
+      body: JSON.stringify({ sid: SESSION_ID, token: settings.serverToken || "" }),
+    }).catch(() => {});
+  } catch (e) { /* servidor limpa a sessão órfã pelo TTL */ }
+});
 function isServerPath(p) {
   p = normWsPath(p);
   return Object.entries(files).some(([fp, f]) => f.server && (fp === p || fp.startsWith(p + "/")));

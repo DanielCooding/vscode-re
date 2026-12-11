@@ -115,6 +115,10 @@ robusto:
   nunca exponha o servidor com terminal sem token.
 - “Instalar extensão” é toggle local persistido (demonstração), não baixa do
   Marketplace.
+- Sessão efêmera: cada abertura usa uma cópia isolada do workspace no servidor
+  (apagada ao fechar a aba, ou pelo TTL). Arquivo só fica na máquina do
+  visitante via **Salvar Como…** (download) ou pasta aberta do disco dele —
+  nada do projeto é salvo no servidor de forma permanente.
 - Números do relatório (versão, tamanhos, hashes, 96 extensões) valem para a
   build medida (1.147.0 / commit `8a14f0cc1b…`). Rode a ferramenta para
   regenerar na sua máquina.

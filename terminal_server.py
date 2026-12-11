@@ -20,12 +20,13 @@ import secrets
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build", ".idea"}
 TEXT_EXTS = {
@@ -41,6 +42,72 @@ ROOT = Path.cwd().resolve()
 APP_DIR = ROOT / "app"
 TOKEN = ""
 CORS_ORIGIN = os.environ.get("MINI_CODE_CORS_ORIGIN", "*")
+SESSIONS_DIR = Path(tempfile.gettempdir()) / "mini-code-sessions"
+SESSION_LOCK = threading.Lock()
+SESSION_TTL_SECONDS = 15 * 60
+SESSION_MAX_BYTES = 100 * 1024 * 1024
+
+
+def valid_sid(sid):
+    return bool(re.fullmatch(r"[a-f0-9]{32}", sid or ""))
+
+
+def sweep_sessions():
+    try:
+        SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
+        now = time.time()
+        for d in SESSIONS_DIR.iterdir():
+            try:
+                if d.is_dir() and now - d.stat().st_mtime > SESSION_TTL_SECONDS:
+                    shutil.rmtree(d, ignore_errors=True)
+            except OSError:
+                pass
+    except OSError:
+        pass
+
+
+def session_root(sid, create=False):
+    """Raiz efêmera por sessão (cópia da raiz-base). Sem sid válido, usa a raiz-base."""
+    if not valid_sid(sid):
+        return ROOT
+    dest = SESSIONS_DIR / sid
+    with SESSION_LOCK:
+        sweep_sessions()
+        if not dest.exists():
+            if not create:
+                return ROOT
+            total = 0
+            too_big = False
+            for dirpath, dirnames, filenames in os.walk(ROOT):
+                dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".")]
+                for name in filenames:
+                    try:
+                        total += (Path(dirpath) / name).stat().st_size
+                    except OSError:
+                        pass
+                    if total > SESSION_MAX_BYTES:
+                        too_big = True
+                        break
+                if too_big:
+                    break
+            if too_big:
+                print("AVISO: raiz grande demais para sessão efêmera; usando a raiz-base compartilhada.", file=sys.stderr)
+                return ROOT
+            shutil.copytree(ROOT, dest, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__", ".vercel", "dist"))
+        try:
+            os.utime(dest, None)
+        except OSError:
+            pass
+        return dest
+
+
+def delete_session(sid):
+    if not valid_sid(sid):
+        return False
+    dest = SESSIONS_DIR / sid
+    with SESSION_LOCK:
+        shutil.rmtree(dest, ignore_errors=True)
+    return True
 EXEC_HITS = {}
 EXEC_LOCK = threading.Lock()
 DANGEROUS = re.compile(r"\brm\s+-[a-z]*r[a-z]*f?\s+/($|\s)|:\s*\(\s*\)\s*\{|\bmkfs\b|\bdd\s+if=|\b(shutdown|reboot|poweroff)\b|\bchmod\s+-R\s+777\s+/", re.I)
@@ -59,28 +126,30 @@ def exec_rate_ok(ip):
         return True
 
 
-def inside_root(rel):
-    """Resolve rel dentro de ROOT; devolve Path ou None se escapar."""
-    target = (ROOT / rel).resolve()
+def inside_root(rel, root=None):
+    """Resolve rel dentro da raiz (sessão ou base); None se escapar."""
+    root = root or ROOT
+    target = (root / rel).resolve()
     try:
-        target.relative_to(ROOT)
+        target.relative_to(root.resolve())
         return target
     except ValueError:
         return None
 
 
-def rel_posix(p):
-    return p.resolve().relative_to(ROOT).as_posix()
+def rel_posix(p, root=None):
+    return p.resolve().relative_to((root or ROOT).resolve()).as_posix()
 
 
-def collect_workspace():
+def collect_workspace(root=None):
+    root = root or ROOT
     files = {}
     dirs = []
-    for dirpath, dirnames, filenames in os.walk(ROOT):
+    for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".")]
         current = Path(dirpath)
-        if current != ROOT:
-            dirs.append(rel_posix(current))
+        if current != root:
+            dirs.append(rel_posix(current, root))
         if len(files) >= MAX_FILES:
             continue
         for name in filenames:
@@ -99,16 +168,16 @@ def collect_workspace():
                         text = raw.decode("utf-16")
                     except UnicodeDecodeError:
                         text = raw.decode("utf-8", "replace")
-                files[rel_posix(fp)] = text
+                files[rel_posix(fp, root)] = text
             except OSError:
                 continue
             if len(files) >= MAX_FILES:
                 break
-    return {"files": files, "dirs": sorted(dirs), "rootName": ROOT.name}
+    return {"files": files, "dirs": sorted(dirs), "rootName": root.name}
 
 
-def run_command(cmd, cwd_rel, timeout):
-    cwd = inside_root(cwd_rel or "")
+def run_command(cmd, cwd_rel, timeout, root=None):
+    cwd = inside_root(cwd_rel or "", root)
     if cwd is None:
         raise ValueError("cwd fora da raiz")
     timeout = max(1, min(int(timeout or 30), 120))
@@ -136,7 +205,7 @@ class Handler(BaseHTTPRequestHandler):
     def cors_headers(self):
         self.send_header("Access-Control-Allow-Origin", CORS_ORIGIN)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Mini-Code-Token")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Mini-Code-Token, X-Mini-Code-Session")
         self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Access-Control-Max-Age", "86400")
 
@@ -161,6 +230,17 @@ class Handler(BaseHTTPRequestHandler):
         got = self.headers.get("X-Mini-Code-Token", "")
         return secrets.compare_digest(got, TOKEN)
 
+    def request_sid(self, body=None):
+        sid = self.headers.get("X-Mini-Code-Session", "")
+        if not sid:
+            sid = parse_qs(urlparse(self.path).query).get("sid", [""])[0]
+        if not sid and isinstance(body, dict):
+            sid = str(body.get("sid") or "")
+        return sid
+
+    def request_root(self, body=None, create=False):
+        return session_root(self.request_sid(body), create=create)
+
     def read_json(self):
         n = int(self.headers.get("Content-Length") or 0)
         if n > 2_000_000:
@@ -176,7 +256,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/ping":
                 return self.send_json(200, {"ok": True, "mode": "server", "rootName": ROOT.name})
             if path == "/api/workspace":
-                return self.send_json(200, collect_workspace())
+                return self.send_json(200, collect_workspace(self.request_root(create=True)))
             return self.send_json(404, {"error": "rota não encontrada"})
         # estático: serve APP_DIR
         rel = unquote(path).lstrip("/")
@@ -204,12 +284,23 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
+        if path == "/api/session/delete":
+            try:
+                body = self.read_json()
+            except Exception:
+                body = {}
+            token_ok = (not TOKEN) or secrets.compare_digest(self.headers.get("X-Mini-Code-Token", ""), TOKEN) or \
+                secrets.compare_digest(str(body.get("token") or ""), TOKEN)
+            if not token_ok:
+                return self.send_json(401, {"error": "token inválido ou ausente"})
+            return self.send_json(200, {"ok": True, "deleted": delete_session(self.request_sid(body))})
         if not self.authed():
             return self.send_json(401, {"error": "token inválido ou ausente"})
         try:
             body = self.read_json()
         except Exception as e:
             return self.send_json(400, {"error": f"JSON inválido: {e}"})
+        root = self.request_root(body, create=True)
         try:
             if path == "/api/exec":
                 cmd = str(body.get("cmd") or "").strip()
@@ -219,29 +310,29 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json(403, {"error": "comando destrutivo bloqueado no demo público"})
                 if not exec_rate_ok(self.client_address[0]):
                     return self.send_json(429, {"error": "muitos comandos por minuto — espera um pouco"})
-                code, out, err = run_command(cmd, str(body.get("cwd") or ""), body.get("timeout", 30))
+                code, out, err = run_command(cmd, str(body.get("cwd") or ""), body.get("timeout", 30), root)
                 return self.send_json(200, {"code": code, "stdout": out, "stderr": err})
             if path == "/api/write":
                 rel = str(body.get("path") or "")
                 content = body.get("content")
                 if not rel or not isinstance(content, str):
                     return self.send_json(400, {"error": "path/content obrigatórios"})
-                target = inside_root(rel)
+                target = inside_root(rel, root)
                 if target is None or rel.strip("/") == "":
                     return self.send_json(403, {"error": "path fora da raiz"})
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(content, encoding="utf-8")
-                return self.send_json(200, {"ok": True, "path": rel_posix(target), "size": target.stat().st_size})
+                return self.send_json(200, {"ok": True, "path": rel_posix(target, root), "size": target.stat().st_size})
             if path == "/api/mkdir":
-                target = inside_root(str(body.get("path") or ""))
+                target = inside_root(str(body.get("path") or ""), root)
                 if target is None or not str(body.get("path") or "").strip("/"):
                     return self.send_json(403, {"error": "path fora da raiz"})
                 target.mkdir(parents=True, exist_ok=True)
                 return self.send_json(200, {"ok": True})
             if path == "/api/delete":
                 rel = str(body.get("path") or "")
-                target = inside_root(rel)
-                if target is None or not rel.strip("/") or target == ROOT:
+                target = inside_root(rel, root)
+                if target is None or not rel.strip("/") or target == root.resolve():
                     return self.send_json(403, {"error": "path fora da raiz"})
                 if target.is_dir():
                     shutil.rmtree(target)
@@ -251,9 +342,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json(404, {"error": "não encontrado"})
                 return self.send_json(200, {"ok": True})
             if path == "/api/move":
-                src = inside_root(str(body.get("from") or ""))
-                dst = inside_root(str(body.get("to") or ""))
-                if src is None or dst is None or src == ROOT or dst.exists():
+                src = inside_root(str(body.get("from") or ""), root)
+                dst = inside_root(str(body.get("to") or ""), root)
+                if src is None or dst is None or src == root.resolve() or dst.exists():
                     return self.send_json(400, {"error": "origem/destino inválidos (destino já existe?)"})
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.move(str(src), str(dst))
