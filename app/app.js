@@ -1982,31 +1982,67 @@ function mdToHtml(md) {
   flushPara();
   return out.join("\n");
 }
+let lastPreviewHtml = "", lastPreviewMarkdown = "";
 function openPreview() {
   if (!isReal(active)) { termLine("abra um arquivo HTML, Markdown ou CSS para pré-visualizar."); showPanel(); return; }
   syncActiveToFile();
   const lang = langOf(active).toLowerCase();
   const pane = $("#previewPane"), frame = $("#previewFrame"), doc = $("#previewDoc");
   if (lang === "html") {
-    frame.srcdoc = inlineWorkspaceRefs(files[active].content, active);
+    lastPreviewHtml = inlineWorkspaceRefs(files[active].content, active);
+    lastPreviewMarkdown = "";
+    frame.srcdoc = lastPreviewHtml;
     frame.classList.remove("hidden"); doc.classList.add("hidden");
   } else if (lang === "markdown") {
-    doc.innerHTML = mdToHtml(files[active].content);
+    lastPreviewMarkdown = mdToHtml(files[active].content);
+    lastPreviewHtml = "";
+    doc.innerHTML = lastPreviewMarkdown;
     doc.classList.remove("hidden"); frame.classList.add("hidden"); frame.srcdoc = "";
   } else if (lang === "css") {
-    frame.srcdoc = `<!doctype html><style>${files[active].content.replace(/<\/style/gi, "<\\/style")}</style><h1>Título de exemplo</h1><p>Parágrafo de exemplo para o CSS ativo.</p><button class="card">Botão .card</button><div class="card" style="margin-top:12px;border:1px solid #888;padding:10px">Caixa .card</div>`;
+    lastPreviewHtml = `<!doctype html><style>${files[active].content.replace(/<\/style/gi, "<\\/style")}</style><h1>Título de exemplo</h1><p>Parágrafo de exemplo para o CSS ativo.</p><button class="card">Botão .card</button><div class="card" style="margin-top:12px;border:1px solid #888;padding:10px">Caixa .card</div>`;
+    lastPreviewMarkdown = "";
+    frame.srcdoc = lastPreviewHtml;
     frame.classList.remove("hidden"); doc.classList.add("hidden");
   } else {
     termLine(`pré-visualização disponível para HTML, Markdown e CSS (atual: ${langOf(active)}).`); showPanel(); return;
   }
   $("#previewTitle").textContent = "Pré-visualização: " + active;
+  $("#previewUrl").textContent = "preview.local/" + active;
+  document.getElementById("app").classList.add("preview-open");
   pane.classList.remove("hidden");
   termLine("preview aberta: " + active);
 }
-function closePreview() { $("#previewPane").classList.add("hidden"); $("#previewFrame").srcdoc = ""; }
+function closePreview() {
+  $("#previewPane").classList.add("hidden");
+  $("#previewFrame").srcdoc = "";
+  document.getElementById("app").classList.remove("preview-open");
+}
 $("#previewBtn").onclick = openPreview;
 $("#splitBtn").onclick = openPreview;
 $("#previewClose").onclick = closePreview;
+$("#previewReload").onclick = () => {
+  if (lastPreviewHtml) {
+    const frame = $("#previewFrame");
+    frame.srcdoc = lastPreviewHtml + `\n<!-- reload ${Date.now()} -->`;
+  } else if (lastPreviewMarkdown) {
+    $("#previewDoc").innerHTML = lastPreviewMarkdown;
+  }
+};
+$("#previewDevice").onclick = (e) => {
+  const vp = $("#previewViewport");
+  const mobile = vp.classList.toggle("mobile");
+  e.currentTarget.classList.toggle("toggle-on", mobile);
+  e.currentTarget.title = mobile ? "Largura mobile ativa (390px) — clique para desktop" : "Alternar largura: desktop / mobile (390px)";
+};
+$("#previewExternal").onclick = () => {
+  const html = lastPreviewHtml || (lastPreviewMarkdown
+    ? `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pré-visualização</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.65;color:#24292f}pre{background:#f6f8fa;padding:12px;overflow:auto}code{background:#f0f0f0;padding:1px 5px;border-radius:4px}</style></head><body>${lastPreviewMarkdown}</body></html>`
+    : "");
+  if (!html) return;
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+  window.open(url, "_blank", "noopener");
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+};
 
 /* ---------- executar por linguagem ---------- */
 function runJS(code) {

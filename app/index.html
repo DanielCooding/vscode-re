@@ -228,9 +228,21 @@
           <div id="minimap" title="Minimapa — clique para navegar"><div id="minimapInner"></div><div id="minimapView"></div></div>
         </div>
         <div id="previewPane" class="hidden">
-          <div class="preview-head"><span id="previewTitle">Pré-visualização</span><button id="previewClose" title="Fechar Pré-visualização">✕</button></div>
-          <iframe id="previewFrame" sandbox="allow-scripts" title="Pré-visualização HTML"></iframe>
-          <div id="previewDoc" class="hidden"></div>
+          <div class="preview-head">
+            <span class="pv-dots" aria-hidden="true"><i class="pv-dot pv-red"></i><i class="pv-dot pv-yellow"></i><i class="pv-dot pv-green"></i></span>
+            <button id="previewBack" title="Voltar (a pré-visualização não mantém histórico)" disabled>←</button>
+            <button id="previewFwd" title="Avançar (a pré-visualização não mantém histórico)" disabled>→</button>
+            <button id="previewReload" title="Recarregar pré-visualização"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6.2M21 3.5V8h-4.5"/></svg></button>
+            <span class="preview-address"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg><span id="previewUrl">preview.local/index.html</span></span>
+            <span id="previewTitle" class="hidden">Pré-visualização</span>
+            <button id="previewDevice" title="Alternar largura: desktop / mobile (390px)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.8 18.8h2.4" stroke-linecap="round"/></svg></button>
+            <button id="previewExternal" title="Abrir em uma guia real do navegador"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4 10.5 13.5M19 13.8V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V7A1.5 1.5 0 0 1 5.5 5.5H11"/></svg></button>
+            <button id="previewClose" title="Fechar Pré-visualização">✕</button>
+          </div>
+          <div id="previewViewport">
+            <iframe id="previewFrame" sandbox="allow-scripts" title="Pré-visualização HTML (navegador)"></iframe>
+            <div id="previewDoc" class="hidden"></div>
+          </div>
         </div>
       </div>
 

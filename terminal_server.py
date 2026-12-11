@@ -56,10 +56,10 @@ STARTER_INDEX_HTML = """<!doctype html>
 <meta charset="utf-8">
 <title>Olá, mundo!</title>
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #1e1e1e; color: #d4d4d4; font-family: system-ui, sans-serif; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #ffffff; color: #1f1f1f; font-family: system-ui, sans-serif; }
   main { text-align: center; }
   h1 { font-size: 42px; margin: 0 0 8px; }
-  p { color: #9cdcfe; margin: 0; }
+  p { color: #0066b8; margin: 0; }
 </style>
 </head>
 <body>
