@@ -220,9 +220,11 @@ function isServerPath(p) {
 }
 
 function persistSettings() { localStorage.setItem("mini-code-settings", JSON.stringify(settings)); applySettings(); }
+function isMobileLayout() { return matchMedia('(max-width: 720px)').matches; }
+function editorFontSize() { return isMobileLayout() ? Math.max(16, settings.font) : settings.font; }
 function applySettings() {
   document.body.classList.toggle("light", settings.theme === "light");
-  const f = settings.font + "px/1.5 Consolas, \"Courier New\", monospace";
+  const f = editorFontSize() + "px/1.5 Consolas, \"Courier New\", monospace";
   editor.style.font = f; editor.style.tabSize = settings.tab;
   highlight.style.font = f; gutter.style.font = f;
   $("#minimap").style.display = settings.minimap === false ? "none" : "";
@@ -615,7 +617,7 @@ function renderGutter(activeLn) {
 function positionCurrentLine() {
   const cl = $("#currentLine");
   if (!isReal(active)) { cl.style.display = "none"; return; }
-  const lh = settings.font * 1.5;
+  const lh = editorFontSize() * 1.5;
   const { ln } = currentLnCol();
   cl.style.display = "";
   cl.style.height = lh + "px";
@@ -916,7 +918,8 @@ function openFile(path) {
   if (!openTabs.includes(path)) openTabs.push(path);
   active = path;
   timeline.push("abriu " + path.split("/").pop());
-  loadActive();
+  loadActive(!isMobileLayout());
+  closeMobileSidebar();
 }
 function goNav(dir) {
   const from = dir < 0 ? backStack.pop() : fwdStack.pop();
@@ -979,7 +982,7 @@ function gotoLine(n, col) {
   let pos = 0; for (let i = 0; i < n - 1; i++) pos += lines[i].length + 1;
   if (col) pos += Math.max(0, Math.min(lines[n - 1].length, col - 1));
   editor.focus(); editor.setSelectionRange(pos, pos);
-  editor.scrollTop = Math.max(0, (n - 1) * settings.font * 1.5 - 80);
+  editor.scrollTop = Math.max(0, (n - 1) * editorFontSize() * 1.5 - 80);
   syncHighlight(); updateStatus();
 }
 function promptGoToLine() {
@@ -1230,9 +1233,9 @@ function renderSuggest() {
   if (!suggestItems.length) { box.classList.add("hidden"); return; }
   box.innerHTML = suggestItems.map((w, i) =>
     `<div class="sg-item${i === suggestIdx ? " sel" : ""}" data-i="${i}"><span>${escHtml(w)}</span><small>${i === suggestIdx ? "" : ""}</small></div>`).join("");
-  const lh = settings.font * 1.5;
+  const lh = editorFontSize() * 1.5;
   const { ln, col } = currentLnCol();
-  const charW = settings.font * 0.55;
+  const charW = editorFontSize() * 0.55;
   let x = 12 + (col - 1) * charW - editor.scrollLeft;
   let y = 6 + ln * lh - editor.scrollTop;
   const stack = $("#codeStack");
@@ -1271,6 +1274,7 @@ function switchView(v) {
   document.querySelectorAll("#activity button[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
   VIEWS.forEach((x) => $("#view-" + x).classList.toggle("hidden", x !== v));
   $("#sidebar").classList.remove("hidden");
+  if (isMobileLayout()) setMobileSidebar(true);
   if (v === "scm") renderSCM();
 }
 document.querySelectorAll("[data-collapse]").forEach((btn) => {
@@ -1575,7 +1579,7 @@ function selectFindMatch(idx) {
   const start = findMatches[findIdx];
   editor.focus(); setEditorRange(start, start + q.length);
   const line = editor.value.slice(0, start).split("\n").length;
-  const lh = settings.font * 1.5;
+  const lh = editorFontSize() * 1.5;
   const topLine = editor.scrollTop / lh, botLine = (editor.scrollTop + editor.clientHeight) / lh;
   if (line < topLine || line > botLine) editor.scrollTop = Math.max(0, (line - 1) * lh - 60);
   $("#findCount").textContent = `${findIdx + 1} de ${findMatches.length}`;
@@ -1669,7 +1673,19 @@ function outLine(text) {
   out.scrollTop = out.scrollHeight;
 }
 $("#terminalToggle").onclick = () => togglePanel();
-$("#layoutSidebar").onclick = () => $("#sidebar").classList.toggle("hidden");
+function setMobileSidebar(open) {
+  $("#sidebar").classList.toggle("force", open);
+  $("#sidebar").classList.remove("hidden");
+  document.body.classList.toggle("mobile-sidebar-open",open);
+  $("#mobileFiles")?.setAttribute("aria-expanded",String(open));
+  $("#layoutSidebar").setAttribute("aria-expanded",String(open));
+}
+function closeMobileSidebar() { if (isMobileLayout()) setMobileSidebar(false); }
+function toggleSidebar() {
+  if (isMobileLayout()) setMobileSidebar(!$("#sidebar").classList.contains("force"));
+  else $("#sidebar").classList.toggle("hidden");
+}
+$("#layoutSidebar").onclick = toggleSidebar;
 $("#layoutAux").onclick = () => { termLine("barra lateral secundária: decorativa nesta recriação."); showPanel(); };
 $("#panelClose").onclick = () => $("#panel").classList.add("hidden");
 $("#panelMax").onclick = (e) => { const p = $("#panel"); p.classList.toggle("max"); e.target.textContent = p.classList.contains("max") ? "⌄" : "⌃"; };
@@ -2101,7 +2117,7 @@ async function runActive() {
   if (!isReal(active)) { showPanel(); termLine("abra um arquivo para executar."); return; }
   syncActiveToFile();
   const lang = langOf(active).toLowerCase();
-  if (lang === "html" || lang === "markdown" || lang === "css") { openPreview(); showPanel(); return; }
+  if (lang === "html" || lang === "markdown" || lang === "css") { openPreview(); if (!isMobileLayout()) showPanel(); return; }
   showPanel(); switchPanelTab("terminal");
   const code = files[active].content;
   if (serverMode && (lang === "python" || lang === "javascript")) {
@@ -2289,7 +2305,7 @@ document.addEventListener("keydown", (e) => {
   else if (mod && e.shiftKey && k === "p") { e.preventDefault(); openPalette(); }
   else if (mod && (k === "`" || e.code === "Backquote")) { e.preventDefault(); togglePanel(); }
   else if (mod && k === "j") { e.preventDefault(); togglePanel(); }
-  else if (mod && k === "b") { e.preventDefault(); $("#sidebar").classList.toggle("hidden"); }
+  else if (mod && k === "b") { e.preventDefault(); toggleSidebar(); }
   else if (mod && k === "g") { e.preventDefault(); promptGoToLine(); }
   else if (mod && e.key === ",") { e.preventDefault(); $("#settings").classList.remove("hidden"); }
   else if (mod && !e.shiftKey && k === "f") { e.preventDefault(); openFind(false); }
