@@ -107,11 +107,15 @@ async function detectServer() {
       return data && data.mode === "server" ? data : false;
     } catch (e) { return false; } finally { clearTimeout(t); }
   };
+  let tokenAsked = false;
   const askTokenRetry = async (r, timeoutMs) => {
     if (r !== "unauthorized") return r;
-    const tok = prompt("Este servidor do mini-code exige token (--token). Digite o token:");
-    if (tok) { settings.serverToken = tok; persistSettings(); return tryPing(timeoutMs); }
-    return r;
+    if (tokenAsked) return r;
+    tokenAsked = true;
+    const tok = prompt("Este servidor do mini-code exige token (--token). Digite o token (ou cancele para usar o modo virtual):");
+    if (!tok) return "cancelled";
+    settings.serverToken = tok; persistSettings();
+    return tryPing(timeoutMs);
   };
   const accept = (r) => {
     serverMode = true; serverRootName = r.rootName || "";
@@ -123,7 +127,7 @@ async function detectServer() {
   r = await askTokenRetry(r);
   if (r && r.mode === "server") return accept(r);
   // Servidor configurado explicitamente mas dormindo (Render free): espera acordar em vez de cair pro virtual.
-  if (serverBase() && !wakeCancelled) {
+  if (serverBase() && !wakeCancelled && r !== "cancelled") {
     const ov = $("#wakeOverlay"), txt = $("#wakeText");
     if (ov) ov.classList.remove("hidden");
     const started = Date.now(), deadline = started + 75000;
@@ -132,6 +136,7 @@ async function detectServer() {
       if (wakeCancelled) break;
       r = await tryPing(5000);
       r = await askTokenRetry(r, 5000);
+      if (r === "cancelled") break;
       if (r && r.mode === "server") return accept(r);
       if (txt) txt.textContent = `Acordando o servidor… ${Math.round((Date.now() - started) / 1000)}s — no plano free pode levar ~1 min na primeira vez.`;
     }
