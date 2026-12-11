@@ -471,8 +471,8 @@ function folderIconHTML(path = "") {
   return iconImageHTML(icon);
 }
 function appIconHTML(size) {
-  const s = size || 15;
-  return `<svg viewBox="0 0 24 24" width="${s}" height="${s}"><path d="M5.5 3.5 12 12l-6.5 8.5" fill="none" stroke="#23a9f2" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 3.5 12 12l6.5 8.5" fill="none" stroke="#007acc" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const s=size||16;
+  return `<img src="mini-code.svg" width="${s}" height="${s}" alt="" aria-hidden="true" draggable="false">`;
 }
 function extIconHTML(kind) {
   const icon = ({git:"git", py:"python", css:"css"})[kind] || "json";
