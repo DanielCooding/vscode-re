@@ -1763,7 +1763,7 @@ $("#termInput").addEventListener("keydown", async (e) => {
   const afterFs = () => { renderTree(); renderTabs(); renderSCM(); schedulePersist(); scheduleDiagnostics(); if (isReal(active) && files[active]) { editor.value = files[active].content; syncHighlight(); updateStatus(); } };
   if (c === "help") termLine(serverMode
     ? "terminal REAL (PowerShell/sh no servidor): qualquer comando do sistema — dir/ls, python, node, git… cd/pwd ficam nesta sessão; clear e help são locais. ↑↓ histórico, Tab completa, Ctrl+L limpa."
-    : "comandos: help, ls [pasta], cd <pasta>, pwd, cat <arquivo>, echo <texto> [>|>> <arquivo>], touch, mkdir, rm, mv, cp, clear, date, whoami");
+    : "comandos: help, ls [pasta], cd <pasta>, pwd, cat <arquivo>, echo <texto> [>|>> <arquivo>], touch, mkdir, rm, mv, cp, python <arquivo.py>, node <arquivo.js>, clear, date, whoami");
   else if (c === "pwd") termLine("/" + cwd);
   else if (c === "ls") {
     const dir = args[1] ? resolveWsPath(args[1]) : cwd;
@@ -1804,6 +1804,20 @@ $("#termInput").addEventListener("keydown", async (e) => {
     if (!files[src]) termLine("cp: arquivo não encontrado: " + (args[1] || ""));
     else if (files[dst]) termLine("cp: destino já existe: " + dst);
     else { files[dst] = { content: files[src].content, handle: null, dirty: true }; termLine("copiado: " + src + " → " + dst); afterFs(); }
+  } else if ((c === "python" || c === "python3") && !serverMode) {
+    const p = resolveWsPath(args[1] || active || "");
+    if (!args[1] && !active) termLine("uso: python <arquivo.py>");
+    else if (files[p]) {
+      if (p === active) syncActiveToFile();
+      runPython(files[p].content, p);
+    } else termLine("python: arquivo não encontrado: " + (args[1] || p));
+  } else if (c === "node" && !serverMode) {
+    const p = resolveWsPath(args[1] || active || "");
+    if (!args[1] && !active) termLine("uso: node <arquivo.js>");
+    else if (files[p]) {
+      if (p === active) syncActiveToFile();
+      runJS(files[p].content, p);
+    } else termLine("node: arquivo não encontrado: " + (args[1] || p));
   } else if (c === "clear") $("#terminalOut").innerHTML = "";
   else if (c === "date") termLine(new Date().toString());
   else if (c === "whoami") termLine("visitante-do-portfolio");
@@ -2045,18 +2059,20 @@ $("#previewExternal").onclick = () => {
 };
 
 /* ---------- executar por linguagem ---------- */
-function runJS(code) {
+function runJS(code, label) {
+  const what = label || active;
   if (code.length > 20000) { termLine("arquivo grande demais para o sandbox (>20000 caracteres)."); return; }
-  termLine(`> executando ${active} (sandbox)`);
+  termLine(`> executando ${what} (sandbox)`);
   const fake = { log: (...a) => termLine(a.map(String).join(" ")), info: (...a) => termLine(a.map(String).join(" ")),
                  warn: (...a) => termLine("aviso: " + a.map(String).join(" ")), error: (...a) => termLine("erro: " + a.map(String).join(" ")) };
   const t0 = Date.now();
   try { new Function("console", code)(fake); termLine(`processo concluído com código de saída 0 em ${Date.now() - t0} ms`); }
   catch (err) { termLine("exceção não capturada: " + err.message); }
-  outLine(`[mini-code] executou ${active}`);
+  outLine(`[mini-code] executou ${what}`);
 }
 let pyodidePromise = null;
-async function runPython(code) {
+async function runPython(code, label) {
+  const what = label || active;
   try {
     if (!window.__pyodide) {
       termLine("carregando Pyodide (Python no navegador; a primeira vez baixa o runtime)…");
@@ -2074,13 +2090,13 @@ async function runPython(code) {
     const py = window.__pyodide;
     py.setStdout({ batched: (s) => termLine(s) });
     py.setStderr({ batched: (s) => termLine("erro: " + s) });
-    termLine(`> executando ${active} (Pyodide)`);
+    termLine(`> executando ${what} (Pyodide)`);
     await py.runPythonAsync(code);
     termLine("processo concluído (Python)");
   } catch (e) {
     termLine("exceção Python: " + String(e.message || e).split("\n").slice(-3).join(" "));
   }
-  outLine(`[mini-code] executou ${active}`);
+  outLine(`[mini-code] executou ${what}`);
 }
 async function runActive() {
   if (!isReal(active)) { showPanel(); termLine("abra um arquivo para executar."); return; }
@@ -2089,6 +2105,15 @@ async function runActive() {
   if (lang === "html" || lang === "markdown" || lang === "css") { openPreview(); showPanel(); return; }
   showPanel(); switchPanelTab("terminal");
   const code = files[active].content;
+  if (serverMode && (lang === "python" || lang === "javascript")) {
+    // No servidor: roda de verdade no container (sessão), sem depender de CDN.
+    const isWin = /win/i.test(navigator.platform || navigator.userAgent || "");
+    const quoted = '"' + active.replace(/"/g, "") + '"';
+    const cmd = lang === "python" ? `${isWin ? "python" : "python3"} ${quoted}` : `node ${quoted}`;
+    await execServerCommand(cmd);
+    outLine(`[mini-code] executou ${active}`);
+    return;
+  }
   if (lang === "javascript") runJS(code);
   else if (lang === "python") await runPython(code);
   else if (lang === "json") {
@@ -2102,6 +2127,7 @@ async function runActive() {
   outLine(`[mini-code] executou ${active}`);
 }
 $("#runBtn").onclick = runActive;
+$("#runFileBtn").onclick = runActive;
 
 // ---------- paleta de comandos ----------
 const commands = [
