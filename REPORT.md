@@ -1,12 +1,13 @@
-# Engenharia reversa do VS Code — relatório
+# mini-code — arquitetura e referência técnica
 
-Alvo: instalação local do **Visual Studio Code** em Windows x64, medida em
-2026-12-10 nesta máquina. Método: inspeção read-only de arquivos instalados
-(cabeçalho PE, `product.json`/`package.json`, cabeçalho ASAR, árvore de `out/`,
-manifestos de extensão) + a ferramenta reproduzível `tools/re_inventory.py`.
-Nenhuma execução/injeção no binário, nenhuma cópia de código da Microsoft:
-o que este pacote redistribui é **análise original + uma recriação clean-room**
-(`app/`), escrita do zero a partir dos conceitos observados.
+Documento de referência do **mini-code**, editor web open source (licença MIT)
+inspirado no Visual Studio Code. Descreve a arquitetura observada na instalação
+local do VS Code em Windows x64 (medida em 2026-12-10): cabeçalho PE,
+`product.json`/`package.json`, cabeçalho ASAR, árvore de `out/` e manifestos de
+extensão — levantamento read-only dos arquivos instalados, reproduzível com a
+ferramenta `tools/inventory.py`. Nenhuma execução/injeção no binário e nenhuma
+cópia de código da Microsoft: o `app/` é uma **recriação clean-room**, escrita
+do zero a partir dos conceitos observados.
 
 > **Aviso de marca/legal:** "Visual Studio Code" é marca/produto da Microsoft.
 > O software é open source (licença MIT no repositório público; o build de
@@ -24,18 +25,18 @@ o que este pacote redistribui é **análise original + uma recriação clean-roo
 | `applicationName` / protocolo | `code` / `vscode://` | `product.json` (`urlProtocol`) |
 | Pasta de dados do projeto | `.vscode` | `product.json` (`dataFolderName`) |
 | `Code.exe` | 238.353.728 bytes, `InternalName: electron.exe` | propriedades do arquivo |
-| SHA-256 de `Code.exe` | `EBE5BB2F4B9E0DF218919BE2B3617C52E71AAF10026250A8AB8AD191BF5F86E8` | `re_inventory.py --hash-exe` |
+| SHA-256 de `Code.exe` | `EBE5BB2F4B9E0DF218919BE2B3617C52E71AAF10026250A8AB8AD191BF5F86E8` | `inventory.py --hash-exe` |
 | Arquivo `version` na raiz da instalação versionada | conteúdo literal `43.8.9` | arquivo `version` (interpretado como versão do runtime Electron/Chromium empacotado — ver §6) |
 
 Reproduza qualquer linha acima com:
 
 ```powershell
-python tools/re_inventory.py --hash-exe --out evidence/inventory.json
+python tools/inventory.py --hash-exe --out evidence/inventory.json
 ```
 
 ## 2. Binário nativo (PE) — o que é o `Code.exe`
 
-Medido com o parser em `tools/re_inventory.py` (stdlib, sem executar nada):
+Medido com o parser em `tools/inventory.py` (stdlib, sem executar nada):
 
 - Assinatura `MZ` + `PE\0\0`, `machine=0x8664` (**x64**), formato **PE32+**
   (`optional magic 0x20b`), **15 seções**.

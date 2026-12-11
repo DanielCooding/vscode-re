@@ -1,14 +1,20 @@
-# vscode-re — engenharia reversa do VS Code (portfólio) + editor web utilizável
+# mini-code — editor web open source inspirado no VS Code
 
-Este pacote faz duas coisas, e é honesto sobre as duas:
+Um editor de código no navegador **inspirado no Visual Studio Code** (layout
+do workbench, atalhos e fluxo), escrito do zero em HTML/CSS/JavaScript —
+sem copiar código ou assets da Microsoft. Licença **MIT** (ver `LICENSE`):
+pode usar, copiar, modificar e distribuir à vontade. Não é afiliado à
+Microsoft nem é o produto dela; “Visual Studio Code” é marca da Microsoft.
 
-1. **Engenharia reversa documentada** do VS Code real instalado (Windows x64,
-   v1.147.0 medido): binário Electron/PE, ASAR, `out/`, modelo de processos e
-   sistema de extensões — com evidência reproduzível, não opinião.
-   Leia [`REPORT.md`](REPORT.md). Gere a evidência você mesmo:
+Duas partes:
+
+1. **Documentação técnica de arquitetura** (`REPORT.md`): como o VS Code para
+   a web/desktop se estrutura (Electron, ASAR, `out/`, processos, extensões),
+   medida na instalação local (Windows x64, v1.147.0) — referência pro que
+   este projeto reproduz. Leia [`REPORT.md`](REPORT.md). Gere a evidência você mesmo:
 
    ```powershell
-   python tools/re_inventory.py --hash-exe --out evidence/inventory.json
+   python tools/inventory.py --hash-exe --out evidence/inventory.json
    ```
 
 2. **Um editor web utilizável** (`app/`) — recriação clean-room, escrita do
@@ -100,7 +106,7 @@ robusto:
 - Hospede a pasta `app/` (três arquivos, zero dependências, funciona offline
   depois do primeiro carregamento) em GitHub Pages/Netlify/seu próprio site e
   linke como "editor online de demonstração".
-- O `REPORT.md` é a peça de portfólio técnica: arquitetura Electron real,
+- O `REPORT.md` é a documentação técnica: arquitetura Electron real,
   ASAR, modelo de processos, manifestos de extensão — tudo com hashes e
   comandos para qualquer visitante conferir na instalação dele.
 
@@ -127,8 +133,9 @@ robusto:
 
 | Arquivo | O que é |
 |---|---|
-| `REPORT.md` | relatório de RE completo (alvo, PE, ASAR, processos, extensões, incógnitas) |
-| `tools/re_inventory.py` | inventário reproduzível do VS Code instalado (Python stdlib, read-only) |
+| `REPORT.md` | documentação técnica de arquitetura (Electron, ASAR, processos, extensões, incógnitas) |
+| `tools/inventory.py` | inventário reproduzível da instalação do VS Code (Python stdlib, read-only) |
+| `LICENSE` | licença MIT do código deste repositório |
 | `evidence/inventory.json` | saída gerada da máquina do autor (versão/hashes/extensões medidos) |
 | `terminal_server.py` | servidor local (stdlib): serve o app, workspace do disco e terminal real |
 | `vercel.json` | deploy estático na Vercel (aponta `outputDirectory` para `app/`; sem terminal real) |

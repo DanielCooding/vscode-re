@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Inventário de engenharia reversa do VS Code instalado — só stdlib.
+"""Inventário técnico da instalação do VS Code — só stdlib.
 
 Uso:
-    python tools/re_inventory.py                 # detecta a instalação e imprime o resumo
-    python tools/re_inventory.py --json          # JSON completo na saída
-    python tools/re_inventory.py --out evidence/inventory.json
-    python tools/re_inventory.py --root "C:\\caminho\\Microsoft VS Code" --hash-exe
+    python tools/inventory.py                 # detecta a instalação e imprime o resumo
+    python tools/inventory.py --json          # JSON completo na saída
+    python tools/inventory.py --out evidence/inventory.json
+    python tools/inventory.py --root "C:\\caminho\\Microsoft VS Code" --hash-exe
 
 O que ele lê (sem executar o binário): cabeçalho PE do Code.exe, product.json,
 package.json, o cabeçalho do ASAR, a árvore de out/ e os package.json das
@@ -112,7 +112,7 @@ def asar_header(path):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Inventário RE do VS Code instalado (stdlib, read-only)")
+    ap = argparse.ArgumentParser(description="Inventário técnico do VS Code instalado (stdlib, read-only)")
     ap.add_argument("--root", help="raiz da instalação (pasta 'Microsoft VS Code'); padrão: detectar")
     ap.add_argument("--out", help="gravar o JSON neste caminho")
     ap.add_argument("--json", action="store_true", help="imprimir JSON em vez do resumo")
