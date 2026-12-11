@@ -1,0 +1,1818 @@
+{
+  "install_dir": "C:\\Users\\daniel\\AppData\\Local\\Programs\\Microsoft VS Code",
+  "app_dir": "C:\\Users\\daniel\\AppData\\Local\\Programs\\Microsoft VS Code\\8a14f0cc1b\\resources\\app",
+  "product": {
+    "nameLong": "Visual Studio Code",
+    "applicationName": "code",
+    "version": "1.147.0",
+    "commit": "8a14f0cc1b08d531eb83255ea3764ae22aa932b5",
+    "date": "2026-11-17T02:46:11Z",
+    "quality": "stable",
+    "licenseName": "Multiple, see https://code.visualstudio.com/license",
+    "urlProtocol": "vscode",
+    "dataFolderName": ".vscode",
+    "win32x64AppId": "{{EA457B21-F73E-494C-ACAB-524FDE069978}"
+  },
+  "product_keys_count": 131,
+  "built_in_extensions_product_json_count": 4,
+  "package_main": "./out/main.js",
+  "electron_file_version_reading": "43.8.9",
+  "exe": "C:\\Users\\daniel\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe",
+  "pe": {
+    "file_size": 238353728,
+    "machine": "0x8664",
+    "arch": "x64",
+    "optional_header_magic": "0x20b",
+    "format": "PE32+",
+    "sections_count": 15,
+    "characteristics": "0x22",
+    "linker_timestamp_raw": 1786991806,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 186284855,
+        "virtual_address": "0x1000",
+        "raw_size": 186285056
+      },
+      {
+        "name": ".rdata",
+        "virtual_size": 44020576,
+        "virtual_address": "0xb1a9000",
+        "raw_size": 44020736
+      },
+      {
+        "name": ".data",
+        "virtual_size": 3013788,
+        "virtual_address": "0xdba5000",
+        "raw_size": 1307648
+      },
+      {
+        "name": ".pdata",
+        "virtual_size": 5409744,
+        "virtual_address": "0xde85000",
+        "raw_size": 5409792
+      },
+      {
+        "name": ".eh_fram",
+        "virtual_size": 120,
+        "virtual_address": "0xe3ae000",
+        "raw_size": 512
+      },
+      {
+        "name": ".fptable",
+        "virtual_size": 256,
+        "virtual_address": "0xe3af000",
+        "raw_size": 512
+      },
+      {
+        "name": ".rodata",
+        "virtual_size": 4512,
+        "virtual_address": "0xe3b0000",
+        "raw_size": 4608
+      },
+      {
+        "name": ".tls",
+        "virtual_size": 2009,
+        "virtual_address": "0xe3b2000",
+        "raw_size": 2048
+      },
+      {
+        "name": "CPADinfo",
+        "virtual_size": 56,
+        "virtual_address": "0xe3b3000",
+        "raw_size": 512
+      },
+      {
+        "name": "LZMADEC",
+        "virtual_size": 4593,
+        "virtual_address": "0xe3b4000",
+        "raw_size": 4608
+      },
+      {
+        "name": "_RDATA",
+        "virtual_size": 500,
+        "virtual_address": "0xe3b6000",
+        "raw_size": 512
+      },
+      {
+        "name": "malloc_h",
+        "virtual_size": 2249,
+        "virtual_address": "0xe3b7000",
+        "raw_size": 2560
+      },
+      {
+        "name": "prot",
+        "virtual_size": 147,
+        "virtual_address": "0xe3b8000",
+        "raw_size": 512
+      },
+      {
+        "name": ".rsrc",
+        "virtual_size": 114548,
+        "virtual_address": "0xe3b9000",
+        "raw_size": 114688
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 1187428,
+        "virtual_address": "0xe3d5000",
+        "raw_size": 1187840
+      }
+    ]
+  },
+  "node_modules_asar": {
+    "size_pickle": 4,
+    "header_pickle_size": 302680,
+    "header_string_length": 302676,
+    "header_payload_length": 302669,
+    "file_size": 61383856
+  },
+  "out_entry_sizes": {
+    "main.js": 101106,
+    "mainImpl.js": 1443433,
+    "bootstrap-fork.js": 124123,
+    "cli.js": 275448,
+    "vs/workbench/workbench.desktop.main.js": 22881753,
+    "vs/workbench/workbench.desktop.main.css": 1964235,
+    "vs/sessions/sessions.desktop.main.js": 25214220
+  },
+  "extensions_built_in": [
+    {
+      "folder": "bat",
+      "name": "bat",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "^1.52.0"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages",
+        "snippets"
+      ]
+    },
+    {
+      "folder": "clojure",
+      "name": "clojure",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "coffeescript",
+      "name": "coffeescript",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "breakpoints",
+        "configurationDefaults",
+        "grammars",
+        "languages",
+        "snippets"
+      ]
+    },
+    {
+      "folder": "configuration-editing",
+      "name": "configuration-editing",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/configurationEditingMain",
+      "engines": {
+        "vscode": "^1.0.0"
+      },
+      "activation_events": [
+        "onProfile",
+        "onProfile:github",
+        "onLanguage:json",
+        "onLanguage:jsonc"
+      ],
+      "contributes": [
+        "jsonValidation",
+        "languages"
+      ]
+    },
+    {
+      "folder": "copilot",
+      "name": "copilot-chat",
+      "publisher": "GitHub",
+      "version": "0.75.0",
+      "main": "./dist/extension",
+      "engines": {
+        "vscode": "^1.147.0",
+        "npm": ">=9.0.0",
+        "node": ">=22.14.0"
+      },
+      "activation_events": [
+        "onStartupFinished",
+        "onLanguageModelChat:copilot",
+        "onUri",
+        "onCommand:_github.copilot.chat.reportModelFeedbackSurvey",
+        "onCommand:github.copilot.survey.signalUsage",
+        "onSpeech",
+        "onFileSystem:ccreq",
+        "onFileSystem:ccsettings"
+      ],
+      "contributes": [
+        "chatAgents",
+        "chatParticipants",
+        "chatPromptFiles",
+        "chatSessions",
+        "chatSkills",
+        "chatViewsWelcome",
+        "commands",
+        "configuration",
+        "configurationDefaults",
+        "iconFonts",
+        "icons",
+        "interactiveSession",
+        "jsonValidation",
+        "keybindings",
+        "languageModelChatProviders",
+        "languageModelToolSets",
+        "languageModelTools",
+        "languages",
+        "mcpServerDefinitionProviders",
+        "menus",
+        "submenus",
+        "terminal",
+        "terminalQuickFixes",
+        "typescriptServerPlugins",
+        "views",
+        "viewsContainers",
+        "viewsWelcome",
+        "walkthroughs"
+      ]
+    },
+    {
+      "folder": "cpp",
+      "name": "cpp",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages",
+        "problemMatchers",
+        "problemPatterns",
+        "snippets"
+      ]
+    },
+    {
+      "folder": "csharp",
+      "name": "csharp",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "0.10.x"
+      },
+      "activation_events": null,
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages",
+        "snippets"
+      ]
+    },
+    {
+      "folder": "css",
+      "name": "css",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "0.10.x"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "css-language-features",
+      "name": "css-language-features",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./client/dist/node/cssClientMain",
+      "engines": {
+        "vscode": "^1.77.0"
+      },
+      "activation_events": [
+        "onLanguage:css",
+        "onLanguage:less",
+        "onLanguage:scss"
+      ],
+      "contributes": [
+        "configuration",
+        "configurationDefaults",
+        "jsonValidation"
+      ]
+    },
+    {
+      "folder": "dart",
+      "name": "dart",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "0.10.x"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "debug-auto-launch",
+      "name": "debug-auto-launch",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/extension",
+      "engines": {
+        "vscode": "^1.5.0"
+      },
+      "activation_events": [
+        "onStartupFinished"
+      ],
+      "contributes": [
+        "commands"
+      ]
+    },
+    {
+      "folder": "debug-server-ready",
+      "name": "debug-server-ready",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/extension",
+      "engines": {
+        "vscode": "^1.32.0"
+      },
+      "activation_events": [
+        "onDebugResolve"
+      ],
+      "contributes": [
+        "debuggers"
+      ]
+    },
+    {
+      "folder": "diff",
+      "name": "diff",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "0.10.x"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "docker",
+      "name": "docker",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "dotenv",
+      "name": "dotenv",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "emmet",
+      "name": "emmet",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/node/emmetNodeMain",
+      "engines": {
+        "vscode": "^1.13.0"
+      },
+      "activation_events": [
+        "onCommand:emmet.expandAbbreviation",
+        "onLanguage"
+      ],
+      "contributes": [
+        "commands",
+        "configuration",
+        "menus"
+      ]
+    },
+    {
+      "folder": "extension-editing",
+      "name": "extension-editing",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/extensionEditingMain",
+      "engines": {
+        "vscode": "^1.4.0"
+      },
+      "activation_events": [
+        "onLanguage:json",
+        "onLanguage:markdown"
+      ],
+      "contributes": [
+        "jsonValidation",
+        "languages"
+      ]
+    },
+    {
+      "folder": "fsharp",
+      "name": "fsharp",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages",
+        "snippets"
+      ]
+    },
+    {
+      "folder": "git",
+      "name": "git",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/main",
+      "engines": {
+        "vscode": "^1.5.0"
+      },
+      "activation_events": [
+        "*",
+        "onEditSession:file",
+        "onFileSystem:git",
+        "onFileSystem:git-show"
+      ],
+      "contributes": [
+        "colors",
+        "commands",
+        "configuration",
+        "configurationDefaults",
+        "continueEditSession",
+        "keybindings",
+        "menus",
+        "submenus",
+        "viewsWelcome"
+      ]
+    },
+    {
+      "folder": "git-base",
+      "name": "git-base",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/extension.js",
+      "engines": {
+        "vscode": "0.10.x"
+      },
+      "activation_events": [
+        "*"
+      ],
+      "contributes": [
+        "commands",
+        "grammars",
+        "languages",
+        "menus"
+      ]
+    },
+    {
+      "folder": "github",
+      "name": "github",
+      "publisher": "vscode",
+      "version": "0.0.1",
+      "main": "./dist/extension.js",
+      "engines": {
+        "vscode": "^1.41.0"
+      },
+      "activation_events": [
+        "*"
+      ],
+      "contributes": [
+        "commands",
+        "configuration",
+        "continueEditSession",
+        "markdown.previewStyles",
+        "menus",
+        "viewsWelcome"
+      ]
+    },
+    {
+      "folder": "github-authentication",
+      "name": "github-authentication",
+      "publisher": "vscode",
+      "version": "0.0.2",
+      "main": "./dist/extension.js",
+      "engines": {
+        "vscode": "^1.41.0"
+      },
+      "activation_events": [],
+      "contributes": [
+        "authentication",
+        "configuration"
+      ]
+    },
+    {
+      "folder": "go",
+      "name": "go",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "groovy",
+      "name": "groovy",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages",
+        "snippets"
+      ]
+    },
+    {
+      "folder": "grunt",
+      "name": "grunt",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/main",
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": [
+        "onTaskType:grunt"
+      ],
+      "contributes": [
+        "configuration",
+        "taskDefinitions"
+      ]
+    },
+    {
+      "folder": "gulp",
+      "name": "gulp",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/main",
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": [
+        "onTaskType:gulp"
+      ],
+      "contributes": [
+        "configuration",
+        "taskDefinitions"
+      ]
+    },
+    {
+      "folder": "handlebars",
+      "name": "handlebars",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "0.10.x"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "htmlLanguageParticipants",
+        "languages"
+      ]
+    },
+    {
+      "folder": "hlsl",
+      "name": "hlsl",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "html",
+      "name": "html",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "0.10.x"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages",
+        "snippets"
+      ]
+    },
+    {
+      "folder": "html-language-features",
+      "name": "html-language-features",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./client/dist/node/htmlClientMain",
+      "engines": {
+        "vscode": "^1.77.0"
+      },
+      "activation_events": [
+        "onLanguage:html",
+        "onLanguage:handlebars"
+      ],
+      "contributes": [
+        "configuration",
+        "configurationDefaults",
+        "jsonValidation"
+      ]
+    },
+    {
+      "folder": "ini",
+      "name": "ini",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "ipynb",
+      "name": "ipynb",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/ipynbMain.node.js",
+      "engines": {
+        "vscode": "^1.57.0"
+      },
+      "activation_events": [
+        "onNotebook:jupyter-notebook",
+        "onNotebookSerializer:interactive",
+        "onNotebookSerializer:repl"
+      ],
+      "contributes": [
+        "commands",
+        "configuration",
+        "menus",
+        "notebookRenderer",
+        "notebooks"
+      ]
+    },
+    {
+      "folder": "jake",
+      "name": "jake",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/main",
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": [
+        "onTaskType:jake"
+      ],
+      "contributes": [
+        "configuration",
+        "taskDefinitions"
+      ]
+    },
+    {
+      "folder": "java",
+      "name": "java",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages",
+        "snippets"
+      ]
+    },
+    {
+      "folder": "javascript",
+      "name": "javascript",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "0.10.x"
+      },
+      "activation_events": null,
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages",
+        "semanticTokenScopes",
+        "snippets"
+      ]
+    },
+    {
+      "folder": "json",
+      "name": "json",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "0.10.x"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "json-language-features",
+      "name": "json-language-features",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./client/dist/node/jsonClientMain",
+      "engines": {
+        "vscode": "^1.77.0"
+      },
+      "activation_events": [
+        "onLanguage:json",
+        "onLanguage:jsonc",
+        "onLanguage:snippets",
+        "onCommand:json.validate"
+      ],
+      "contributes": [
+        "commands",
+        "configuration",
+        "configurationDefaults",
+        "jsonValidation",
+        "jsonValidationRegistry"
+      ]
+    },
+    {
+      "folder": "julia",
+      "name": "julia",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "0.10.x"
+      },
+      "activation_events": null,
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "latex",
+      "name": "latex",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "less",
+      "name": "less",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages",
+        "problemMatchers"
+      ]
+    },
+    {
+      "folder": "log",
+      "name": "log",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "lua",
+      "name": "lua",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "make",
+      "name": "make",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "markdown-basics",
+      "name": "markdown",
+      "publisher": "vscode",
+      "version": "30.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "^1.20.0"
+      },
+      "activation_events": null,
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages",
+        "snippets"
+      ]
+    },
+    {
+      "folder": "markdown-language-features",
+      "name": "markdown-language-features",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/extension",
+      "engines": {
+        "vscode": "^1.70.0"
+      },
+      "activation_events": [
+        "onLanguage:markdown",
+        "onLanguage:prompt",
+        "onLanguage:instructions",
+        "onLanguage:chatagent",
+        "onLanguage:skill",
+        "onCommand:markdown.api.render",
+        "onCommand:markdown.api.reloadPlugins",
+        "onWebviewPanel:markdown.preview"
+      ],
+      "contributes": [
+        "commands",
+        "configuration",
+        "configurationDefaults",
+        "customEditors",
+        "jsonValidation",
+        "keybindings",
+        "linkPresentationProviders",
+        "markdown.previewScripts",
+        "markdown.previewStyles",
+        "menus",
+        "notebookRenderer"
+      ]
+    },
+    {
+      "folder": "markdown-math",
+      "name": "markdown-math",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/extension",
+      "engines": {
+        "vscode": "^1.54.0"
+      },
+      "activation_events": [],
+      "contributes": [
+        "configuration",
+        "grammars",
+        "languages",
+        "markdown.markdownItPlugins",
+        "markdown.previewStyles",
+        "notebookRenderer"
+      ]
+    },
+    {
+      "folder": "merge-conflict",
+      "name": "merge-conflict",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/mergeConflictMain",
+      "engines": {
+        "vscode": "^1.5.0"
+      },
+      "activation_events": [
+        "onStartupFinished"
+      ],
+      "contributes": [
+        "commands",
+        "configuration",
+        "menus"
+      ]
+    },
+    {
+      "folder": "mermaid-markdown-features",
+      "name": "mermaid-markdown-features",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/extension",
+      "engines": {
+        "vscode": "^1.104.0"
+      },
+      "activation_events": [
+        "onWebviewPanel:vscode.mermaid-markdown-features.preview"
+      ],
+      "contributes": [
+        "chatOutputRenderers",
+        "commands",
+        "configuration",
+        "languageModelTools",
+        "markdown.codeBlockEditorProviders",
+        "markdown.markdownItPlugins",
+        "markdown.previewScripts",
+        "menus",
+        "notebookRenderer"
+      ]
+    },
+    {
+      "folder": "microsoft-authentication",
+      "name": "microsoft-authentication",
+      "publisher": "vscode",
+      "version": "0.0.1",
+      "main": "./dist/extension.js",
+      "engines": {
+        "vscode": "^1.42.0"
+      },
+      "activation_events": [],
+      "contributes": [
+        "authentication",
+        "configuration"
+      ]
+    },
+    {
+      "folder": "ms-vscode.js-debug",
+      "name": "js-debug",
+      "publisher": "ms-vscode",
+      "version": "1.140.1",
+      "main": "./src/extension.js",
+      "engines": {
+        "vscode": "^1.80.0",
+        "node": ">=10"
+      },
+      "activation_events": [
+        "onDebugDynamicConfigurations",
+        "onDebugInitialConfigurations",
+        "onFileSystem:jsDebugNetworkFs",
+        "onDebugResolve:pwa-node",
+        "onDebugResolve:node-terminal",
+        "onDebugResolve:pwa-extensionHost",
+        "onDebugResolve:pwa-chrome",
+        "onDebugResolve:pwa-msedge",
+        "onDebugResolve:pwa-editor-browser",
+        "onDebugResolve:node",
+        "onDebugResolve:chrome",
+        "onDebugResolve:extensionHost",
+        "onDebugResolve:msedge",
+        "onDebugResolve:editor-browser",
+        "onCommand:extension.js-debug.clearAutoAttachVariables",
+        "onCommand:extension.js-debug.setAutoAttachVariables",
+        "onCommand:extension.js-debug.autoAttachToProcess",
+        "onCommand:extension.js-debug.pickNodeProcess",
+        "onCommand:extension.js-debug.requestCDPProxy",
+        "onCommand:extension.js-debug.completion.nodeTool"
+      ],
+      "contributes": [
+        "breakpoints",
+        "commands",
+        "configuration",
+        "debuggers",
+        "grammars",
+        "keybindings",
+        "languages",
+        "menus",
+        "terminal",
+        "views",
+        "viewsWelcome"
+      ]
+    },
+    {
+      "folder": "ms-vscode.js-debug-companion",
+      "name": "js-debug-companion",
+      "publisher": "ms-vscode",
+      "version": "1.1.3",
+      "main": "./out/extension.js",
+      "engines": {
+        "vscode": "^1.90.0"
+      },
+      "activation_events": [
+        "onCommand:js-debug-companion.launchAndAttach",
+        "onCommand:js-debug-companion.kill",
+        "onCommand:js-debug-companion.launch",
+        "onCommand:js-debug-companion.defaultBrowser"
+      ],
+      "contributes": []
+    },
+    {
+      "folder": "ms-vscode.vscode-js-profile-table",
+      "name": "vscode-js-profile-table",
+      "publisher": "ms-vscode",
+      "version": "1.0.11",
+      "main": "out/extension.js",
+      "engines": {
+        "vscode": "^1.74.0"
+      },
+      "activation_events": null,
+      "contributes": [
+        "commands",
+        "customEditors",
+        "menus"
+      ]
+    },
+    {
+      "folder": "notebook-renderers",
+      "name": "builtin-notebook-renderers",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "^1.57.0"
+      },
+      "activation_events": null,
+      "contributes": [
+        "notebookRenderer"
+      ]
+    },
+    {
+      "folder": "npm",
+      "name": "npm",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/npmMain",
+      "engines": {
+        "vscode": "0.10.x"
+      },
+      "activation_events": [
+        "onTaskType:npm",
+        "onLanguage:json",
+        "workspaceContains:package.json"
+      ],
+      "contributes": [
+        "commands",
+        "configuration",
+        "jsonValidation",
+        "languages",
+        "menus",
+        "taskDefinitions",
+        "terminalQuickFixes",
+        "views"
+      ]
+    },
+    {
+      "folder": "objective-c",
+      "name": "objective-c",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "perl",
+      "name": "perl",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "php",
+      "name": "php",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "0.10.x"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages",
+        "snippets"
+      ]
+    },
+    {
+      "folder": "php-language-features",
+      "name": "php-language-features",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/phpMain",
+      "engines": {
+        "vscode": "0.10.x"
+      },
+      "activation_events": [
+        "onLanguage:php"
+      ],
+      "contributes": [
+        "configuration",
+        "jsonValidation"
+      ]
+    },
+    {
+      "folder": "powershell",
+      "name": "powershell",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "prompt-basics",
+      "name": "prompt",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "^1.20.0"
+      },
+      "activation_events": null,
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "pug",
+      "name": "pug",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "python",
+      "name": "python",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "r",
+      "name": "r",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "razor",
+      "name": "razor",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "0.10.x"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "references-view",
+      "name": "references-view",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/extension",
+      "engines": {
+        "vscode": "^1.67.0"
+      },
+      "activation_events": [
+        "onCommand:references-view.find",
+        "onCommand:editor.action.showReferences"
+      ],
+      "contributes": [
+        "commands",
+        "configuration",
+        "keybindings",
+        "menus",
+        "views",
+        "viewsContainers"
+      ]
+    },
+    {
+      "folder": "restructuredtext",
+      "name": "restructuredtext",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "ruby",
+      "name": "ruby",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "rust",
+      "name": "rust",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "scss",
+      "name": "scss",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages",
+        "problemMatchers"
+      ]
+    },
+    {
+      "folder": "search-result",
+      "name": "search-result",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/extension.js",
+      "engines": {
+        "vscode": "^1.39.0"
+      },
+      "activation_events": [
+        "onLanguage:search-result"
+      ],
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "shaderlab",
+      "name": "shaderlab",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "shellscript",
+      "name": "shellscript",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "simple-browser",
+      "name": "simple-browser",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/extension",
+      "engines": {
+        "vscode": "^1.70.0"
+      },
+      "activation_events": [
+        "onCommand:simpleBrowser.api.open",
+        "onOpenExternalUri:http",
+        "onOpenExternalUri:https",
+        "onWebviewPanel:simpleBrowser.view"
+      ],
+      "contributes": [
+        "commands",
+        "configuration",
+        "menus"
+      ]
+    },
+    {
+      "folder": "sql",
+      "name": "sql",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "swift",
+      "name": "swift",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages",
+        "snippets"
+      ]
+    },
+    {
+      "folder": "terminal-suggest",
+      "name": "terminal-suggest",
+      "publisher": "vscode",
+      "version": "1.0.1",
+      "main": "./dist/terminalSuggestMain",
+      "engines": {
+        "vscode": "^1.95.0"
+      },
+      "activation_events": [
+        "onTerminalShellIntegration:*"
+      ],
+      "contributes": [
+        "commands",
+        "terminal"
+      ]
+    },
+    {
+      "folder": "theme-abyss",
+      "name": "theme-abyss",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "themes"
+      ]
+    },
+    {
+      "folder": "theme-defaults",
+      "name": "theme-defaults",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "iconThemes",
+        "themes"
+      ]
+    },
+    {
+      "folder": "theme-kimbie-dark",
+      "name": "theme-kimbie-dark",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "themes"
+      ]
+    },
+    {
+      "folder": "theme-modern-icons",
+      "name": "vscode-modern-icons",
+      "publisher": "vscode",
+      "version": "1.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "iconThemes"
+      ]
+    },
+    {
+      "folder": "theme-monokai",
+      "name": "theme-monokai",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "themes"
+      ]
+    },
+    {
+      "folder": "theme-monokai-dimmed",
+      "name": "theme-monokai-dimmed",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "themes"
+      ]
+    },
+    {
+      "folder": "theme-quietlight",
+      "name": "theme-quietlight",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "themes"
+      ]
+    },
+    {
+      "folder": "theme-red",
+      "name": "theme-red",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "themes"
+      ]
+    },
+    {
+      "folder": "theme-seti",
+      "name": "vscode-theme-seti",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "iconThemes"
+      ]
+    },
+    {
+      "folder": "theme-solarized-dark",
+      "name": "theme-solarized-dark",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "themes"
+      ]
+    },
+    {
+      "folder": "theme-solarized-light",
+      "name": "theme-solarized-light",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "themes"
+      ]
+    },
+    {
+      "folder": "theme-tomorrow-night-blue",
+      "name": "theme-tomorrow-night-blue",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "themes"
+      ]
+    },
+    {
+      "folder": "tunnel-forwarding",
+      "name": "tunnel-forwarding",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/extension",
+      "engines": {
+        "vscode": "^1.82.0"
+      },
+      "activation_events": [
+        "onTunnel"
+      ],
+      "contributes": [
+        "commands"
+      ]
+    },
+    {
+      "folder": "typescript-basics",
+      "name": "typescript",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages",
+        "semanticTokenScopes",
+        "snippets"
+      ]
+    },
+    {
+      "folder": "typescript-language-features",
+      "name": "typescript-language-features",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": "./dist/extension",
+      "engines": {
+        "vscode": "^1.30.0"
+      },
+      "activation_events": [
+        "onLanguage:javascript",
+        "onLanguage:javascriptreact",
+        "onLanguage:typescript",
+        "onLanguage:typescriptreact",
+        "onLanguage:jsx-tags",
+        "onCommand:typescript.tsserverRequest",
+        "onCommand:_typescript.configurePlugin",
+        "onCommand:_typescript.learnMoreAboutRefactorings",
+        "onCommand:typescript.fileReferences",
+        "onTaskType:typescript",
+        "onLanguage:jsonc",
+        "onWalkthrough:nodejsWelcome"
+      ],
+      "contributes": [
+        "breakpoints",
+        "commands",
+        "configuration",
+        "jsonValidation",
+        "menus",
+        "problemMatchers",
+        "problemPatterns",
+        "taskDefinitions"
+      ]
+    },
+    {
+      "folder": "TypeScriptTeam.jsts-chat-features",
+      "name": "jsts-chat-features",
+      "publisher": "TypeScriptTeam",
+      "version": "0.0.7",
+      "main": "./dist/extension.js",
+      "engines": {
+        "vscode": "^1.109.0"
+      },
+      "activation_events": [
+        "onStartupFinished"
+      ],
+      "contributes": [
+        "chatSkills",
+        "configuration"
+      ]
+    },
+    {
+      "folder": "vb",
+      "name": "vb",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages",
+        "snippets"
+      ]
+    },
+    {
+      "folder": "xml",
+      "name": "xml",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "grammars",
+        "languages"
+      ]
+    },
+    {
+      "folder": "yaml",
+      "name": "yaml",
+      "publisher": "vscode",
+      "version": "10.0.0",
+      "main": null,
+      "engines": {
+        "vscode": "*"
+      },
+      "activation_events": null,
+      "contributes": [
+        "configurationDefaults",
+        "grammars",
+        "languages"
+      ]
+    }
+  ],
+  "extensions_count": 95,
+  "exe_sha256": "EBE5BB2F4B9E0DF218919BE2B3617C52E71AAF10026250A8AB8AD191BF5F86E8",
+  "exe_size": 238353728
+}

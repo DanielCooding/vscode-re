@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mini-code — VS Code para a web (recriação clean-room de portfólio)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <div id="banner">
+    <span><b>mini-code</b> (Pré-visualização). Recriação clean-room do VS Code para a web, feita para portfólio — não é o produto da Microsoft.</span>
+    <button id="bannerClose" title="Fechar faixa">✕</button>
+  </div>
+
+  <!-- ===== Title bar web ===== -->
+  <header id="titlebar">
+    <div class="tb-left">
+      <span class="app-icon" title="mini-code">
+        <svg viewBox="0 0 24 24" width="21" height="21"><path d="M5.5 3.5 12 12l-6.5 8.5" fill="none" stroke="#23a9f2" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 3.5 12 12l6.5 8.5" fill="none" stroke="#007acc" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <div class="menu-wrap">
+        <button id="hambBtn" class="icon-btn" title="Menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="dropdown hidden" id="mainMenu">
+          <button data-action="newFile">Novo Arquivo…</button>
+          <button data-action="newFolder">Nova Pasta…</button>
+          <button data-action="openFilePicker">Abrir Arquivo…</button>
+          <button data-action="openFolder">Abrir Pasta…</button><hr>
+          <button data-action="save">Salvar <span>Ctrl+S</span></button>
+          <button data-action="saveAll">Salvar Tudo</button>
+          <button data-action="saveAs">Salvar Como… (baixar)</button><hr>
+          <button data-action="find">Localizar <span>Ctrl+F</span></button>
+          <button data-action="replace">Substituir <span>Ctrl+H</span></button>
+          <button data-action="preview">Pré-visualizar HTML/Markdown <span>Ctrl+Shift+V</span></button><hr>
+          <button data-action="toggleSidebar">Barra Lateral Primária <span>Ctrl+B</span></button>
+          <button data-action="togglePanel">Painel <span>Ctrl+J</span></button>
+          <button data-action="toggleMinimap">Minimapa</button>
+          <button data-action="toggleTheme">Tema: Escuro Moderno / Claro Moderno</button><hr>
+          <button data-action="gotoLine">Ir para a Linha… <span>Ctrl+G</span></button>
+          <button data-action="runActive">Executar Sem Depurar <span>F5</span></button>
+          <button data-action="openSettings">Configurações <span>Ctrl+,</span></button>
+          <button data-action="shortcuts">Atalhos de Teclado… <span>Ctrl+K Ctrl+S</span></button>
+          <button data-action="resetWs">Redefinir Workspace Demo</button>
+          <button data-action="about">Sobre o mini-code</button>
+        </div>
+      </div>
+    </div>
+    <div class="tb-center">
+      <button class="nav-arrow" id="navBack" title="Voltar" disabled>←</button>
+      <button class="nav-arrow" id="navFwd" title="Avançar" disabled>→</button>
+      <button id="paletteBtn" title="Workspace — Pesquisar ou executar comando (Ctrl+Shift+P)">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/></svg>
+        <span>Workspace</span>
+      </button>
+    </div>
+    <div class="tb-right">
+      <div class="layout-controls" role="group" aria-label="Layout">
+        <button id="layoutSidebar" title="Alternar Barra Lateral Primária (Ctrl+B)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="4.5" width="17" height="15" rx="1"/><rect x="3.5" y="4.5" width="5.5" height="15" fill="currentColor" stroke="none" opacity=".75"/></svg></button>
+        <button id="terminalToggle" title="Alternar Painel (Ctrl+J)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="4.5" width="17" height="15" rx="1"/><rect x="3.5" y="14.5" width="17" height="5" fill="currentColor" stroke="none" opacity=".75"/></svg></button>
+        <button id="layoutAux" title="Alternar Barra Lateral Secundária (decorativo)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="4.5" width="17" height="15" rx="1"/><rect x="15" y="4.5" width="5.5" height="15" fill="currentColor" stroke="none" opacity=".75"/></svg></button>
+        <button id="themeBtn" title="Selecionar Tema de Cor"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.3"/><path d="M12 3.7a8.3 8.3 0 0 1 0 16.6z" fill="currentColor" stroke="none"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div id="main">
+    <!-- ===== Activity bar ===== -->
+    <nav id="activity" aria-label="Barra de atividades">
+      <button data-view="explorer" class="active" title="Explorador (Ctrl+Shift+E)">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M9 3h7l4 4v14H9z"/><path d="M16 3v4h4"/><path d="M5 7v12a2 2 0 0 0 2 2h11" opacity=".6"/><path d="M12 12.5h5M12 16h5" stroke-linecap="round"/></svg>
+      </button>
+      <button data-view="search" title="Pesquisar (Ctrl+Shift+F)">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/></svg>
+      </button>
+      <button data-view="scm" title="Controle do Código-Fonte (Ctrl+Shift+G)">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="5.5" r="2.3"/><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="7.5" r="2.3"/><path d="M6 7.8v8.4M18 9.8c0 4.6-5.8 3.1-9.3 5.3"/></svg>
+        <span id="scmBadge" class="act-badge hidden">0</span>
+      </button>
+      <button data-view="rundebug" title="Executar e Depurar (Ctrl+Shift+D)">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.8 16 11l-9.5 6.2z" fill="currentColor" stroke="none"/><circle cx="17.8" cy="17.3" r="2.7" fill="var(--activity)"/><path d="M15.6 15.4 14 13.9M20 15.4l1.6-1.5M15.1 17.3H12M23 17.3h-2.5" transform="scale(.92) translate(1 -1)"/></svg>
+      </button>
+      <button data-view="extensions" title="Extensões (Ctrl+Shift+X)">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M13.5 13.5h7v7l-7 0z" stroke-linejoin="round"/><path d="M17 17h3.5" stroke-linecap="round"/></svg>
+      </button>
+      <span class="spacer"></span>
+      <button id="accountBtn" title="Contas"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="10" r="2.7"/><path d="M7 17.3c1.3-2.3 2.9-3.3 5-3.3s3.7 1 5 3.3"/></svg></button>
+      <button id="settingsBtn" title="Gerenciar"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5.4" stroke-width="1.5"/><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/><g fill="currentColor"><rect x="11" y="1.8" width="2" height="4.6" rx=".7"/><rect x="11" y="1.8" width="2" height="4.6" rx=".7" transform="rotate(45 12 12)"/><rect x="11" y="1.8" width="2" height="4.6" rx=".7" transform="rotate(90 12 12)"/><rect x="11" y="1.8" width="2" height="4.6" rx=".7" transform="rotate(135 12 12)"/><rect x="11" y="1.8" width="2" height="4.6" rx=".7" transform="rotate(180 12 12)"/><rect x="11" y="1.8" width="2" height="4.6" rx=".7" transform="rotate(225 12 12)"/><rect x="11" y="1.8" width="2" height="4.6" rx=".7" transform="rotate(270 12 12)"/><rect x="11" y="1.8" width="2" height="4.6" rx=".7" transform="rotate(315 12 12)"/></g></svg></button>
+    </nav>
+
+    <!-- ===== Side bar ===== -->
+    <aside id="sidebar">
+      <section id="view-explorer" class="view">
+        <div class="sidebar-title"><span>Explorador</span><span class="title-actions"><button id="moreExpl" title="Mais ações… (decorativo)">···</button></span></div>
+        <div class="side-section">
+          <button class="side-section-head" data-collapse="openEditorsSec"><span class="chev">⌄</span> EDITORES ABERTOS</button>
+          <div id="openEditorsSec"><div id="openEditors"></div></div>
+        </div>
+        <div class="side-section">
+          <button class="side-section-head" data-collapse="wsSec">
+            <span class="chev">⌄</span> <span id="wsName">WORKSPACE-DEMO</span>
+            <span class="head-actions">
+              <span id="newFileBtn" title="Novo Arquivo…"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M12 11v6M9 14h6" stroke-linecap="round"/></svg></span>
+              <span id="newFolderBtn" title="Nova Pasta…"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h4l2 2.5h6A2 2 0 0 1 19 10.5v7A2 2 0 0 1 17 19.5H5a2 2 0 0 1-2-2z"/><path d="M12 11.5v5M9.5 14h5" stroke-linecap="round"/></svg></span>
+              <span id="openFolderBtn" title="Abrir Pasta…"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h4l2 2.5h6A2 2 0 0 1 19 10.5v7A2 2 0 0 1 17 19.5H5a2 2 0 0 1-2-2z"/><path d="M3 11.5h18" opacity=".6"/></svg></span>
+            </span>
+          </button>
+          <div id="wsSec"><div id="fileTree" role="tree"></div></div>
+        </div>
+        <div class="side-bottom">
+          <div class="side-section">
+            <button class="side-section-head" data-collapse="outlineSec"><span class="chev">›</span> ESTRUTURA DO CÓDIGO</button>
+            <div id="outlineSec" class="collapsed"><div id="outlineList"></div></div>
+          </div>
+          <div class="side-section">
+            <button class="side-section-head" data-collapse="timelineSec"><span class="chev">›</span> LINHA DO TEMPO</button>
+            <div id="timelineSec" class="collapsed"><div id="timelineList" class="hint">Nenhum histórico nesta demonstração.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-search" class="view hidden">
+        <div class="sidebar-title"><span>Pesquisar</span></div>
+        <input id="searchInput" type="search" placeholder="Pesquisar">
+        <input id="replaceSearchInput" type="search" placeholder="Substituir por…">
+        <button id="replaceAllBtn" class="scm-commit" style="width:auto">Substituir Tudo</button>
+        <div id="searchResults"></div>
+      </section>
+
+      <section id="view-scm" class="view hidden">
+        <div class="sidebar-title"><span>Controle do Código-Fonte</span></div>
+        <div class="scm-branch"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-2px"><circle cx="6" cy="5.5" r="2.3"/><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="7.5" r="2.3"/><path d="M6 7.8v8.4M18 9.8c0 4.6-5.8 3.1-9.3 5.3"/></svg> main*</div>
+        <input id="commitMsg" type="text" placeholder="Mensagem (Ctrl+Enter para confirmar em &quot;main&quot;)">
+        <button id="commitBtn" class="scm-commit">✓ Confirmar</button>
+        <div class="side-section-head static">ALTERAÇÕES</div>
+        <div id="scmList"></div>
+        <div class="side-section-head static">HISTÓRICO</div>
+        <div id="commitList"><p class="hint">Nenhum commit ainda.</p></div>
+      </section>
+
+      <section id="view-rundebug" class="view hidden">
+        <div class="sidebar-title"><span>Executar e Depurar</span></div>
+        <label class="rd-label">Executa o arquivo JavaScript ativo no painel (sandbox).</label>
+        <button id="runBtn" class="run-play">▶ Executar</button>
+        <div class="hint">F5 / Ctrl+F5 também funcionam.</div>
+      </section>
+
+      <section id="view-extensions" class="view hidden">
+        <div class="sidebar-title"><span>Extensões</span></div>
+        <input id="extSearch" type="search" placeholder="Pesquisar Extensões…">
+        <div id="extList"></div>
+        <p class="hint">Demonstração. No VS Code real para a web: extensões built-in + galeria — ver ../REPORT.md.</p>
+      </section>
+    </aside>
+
+    <!-- ===== Coluna do editor ===== -->
+    <section id="editorArea">
+      <div class="tabs-row">
+        <div id="tabs" role="tablist"></div>
+        <div class="tabs-actions">
+          <button id="previewBtn" title="Pré-visualizar HTML/Markdown (Ctrl+Shift+V)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button id="splitBtn" title="Pré-visualizar à Direita"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="4.5" width="17" height="15" rx="1"/><path d="M12 4.5v15"/></svg></button>
+          <button id="moreBtn" title="Mais Ações… (decorativo)">···</button>
+        </div>
+      </div>
+      <div id="breadcrumbs" aria-label="Trilha de navegação"></div>
+
+      <div id="welcomePage">
+        <div class="welcome-grid">
+          <div>
+            <h1>mini-code</h1>
+            <p class="welcome-sub">Edição evoluída para a web</p>
+            <h2>Iniciar</h2>
+            <ul class="welcome-links">
+              <li><button data-welcome="newFile"><span class="wl-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M12 11v6M9 14h6" stroke-linecap="round"/></svg></span>Novo Arquivo…</button></li>
+              <li><button data-welcome="openFilePicker"><span class="wl-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M12 17v-6M9.4 13.4 12 10.8l2.6 2.6" stroke-linecap="round"/></svg></span>Abrir o Arquivo…</button></li>
+              <li><button data-welcome="openFolder"><span class="wl-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h4l2 2.5h6A2 2 0 0 1 19 10.5v7A2 2 0 0 1 17 19.5H5a2 2 0 0 1-2-2z"/><path d="M3 11.5h18" opacity=".6"/></svg></span>Abrir a Pasta…</button></li>
+              <li><button data-welcome="openRepo"><span class="wl-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="6" cy="5.5" r="2.3"/><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="7.5" r="2.3"/><path d="M6 7.8v8.4M18 9.8c0 4.6-5.8 3.1-9.3 5.3"/></svg></span>Abrir o repositório…</button></li>
+              <li><button data-welcome="tunnel"><span class="wl-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5 10 12l-6 5.5M12.5 6.5 18.5 12l-6 5.5"/></svg></span>Túnel Aberto…</button></li>
+            </ul>
+            <h2>Recentes</h2>
+            <p class="welcome-recent">Você não tem pastas recentes, <button class="linklike" data-welcome="openFolder">abrir uma pasta</button> para começar. <span class="muted">(o workspace-demo já está aberto na barra lateral)</span></p>
+          </div>
+          <div>
+            <h2>Passo a passo</h2>
+            <button class="walk-card" data-welcome="walk1">
+              <span class="walk-ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="#fff"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg></span>
+              <span><b>Introdução ao mini-code para a Web</b><small>Personalize seu editor, aprenda o básico e comece a codificar</small></span>
+            </button>
+            <button class="walk-card" data-welcome="walk2">
+              <span class="walk-ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3.5" y="3.5" width="12" height="12" rx="1"/><path d="M8.5 8.5h12v12h-12z" fill="#fff" stroke="none" opacity=".9"/></svg></span>
+              <span><b>Navegue e edite arquivos sem instalar nada</b></span>
+              <span class="walk-badge">Novo</span>
+            </button>
+            <button class="walk-card" data-welcome="walk3">
+              <span class="walk-ic bulb"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b93e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 1 3.4 10.9c-.3.2-.5.5-.5.9V15H9.1v-.2c0-.4-.2-.7-.5-.9A6 6 0 0 1 12 3z"/><path d="M9.5 18h5M10.5 21h3"/></svg></span>
+              <span><b>Aprender os Conceitos Básicos</b></span>
+            </button>
+          </div>
+        </div>
+        <label class="welcome-check"><input id="optWelcome" type="checkbox" checked> Mostrar a página inicial na inicialização</label>
+        <p class="welcome-fine">Recriação clean-room para portfólio. Nada aqui é o produto da Microsoft.</p>
+      </div>
+
+      <div id="editorRow">
+        <div id="editorWrap" class="hidden">
+          <div id="gutter"></div>
+          <div id="codeStack">
+            <div id="currentLine"></div>
+            <pre id="highlight" aria-hidden="true"><code id="highlightCode"></code></pre>
+            <textarea id="editor" spellcheck="false" aria-label="Editor de código"></textarea>
+            <div id="suggestBox" class="hidden" role="listbox" aria-label="Sugestões"></div>
+            <div id="findWidget" class="hidden">
+              <div class="fw-row">
+                <input id="findInput" type="text" placeholder="Localizar">
+                <span id="findCount" class="fw-count"></span>
+                <button id="findCase" title="Diferenciar maiúsculas/minúsculas">Aa</button>
+                <button id="findPrev" title="Anterior (Shift+Enter)">↑</button>
+                <button id="findNext" title="Próximo (Enter)">↓</button>
+                <button id="findClose" title="Fechar (Esc)">✕</button>
+              </div>
+              <div class="fw-row">
+                <input id="replaceInput" type="text" placeholder="Substituir">
+                <button id="editorReplaceBtn" title="Substituir">Substituir</button>
+                <button id="editorReplaceAllBtn" title="Substituir Tudo">Tudo</button>
+              </div>
+            </div>
+          </div>
+          <div id="minimap" title="Minimapa — clique para navegar"><div id="minimapInner"></div><div id="minimapView"></div></div>
+        </div>
+        <div id="previewPane" class="hidden">
+          <div class="preview-head"><span id="previewTitle">Pré-visualização</span><button id="previewClose" title="Fechar Pré-visualização">✕</button></div>
+          <iframe id="previewFrame" sandbox="allow-scripts" title="Pré-visualização HTML"></iframe>
+          <div id="previewDoc" class="hidden"></div>
+        </div>
+      </div>
+
+      <div id="emptyState" class="hidden">
+        <div class="empty-logo"><svg viewBox="0 0 24 24" width="120" height="120"><path d="M5.5 3.5 12 12l-6.5 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 3.5 12 12l6.5 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <p>Ctrl+P para abrir um arquivo · Ctrl+Shift+P para comandos</p>
+      </div>
+
+      <div id="panel" class="hidden">
+        <div class="panel-head">
+          <div class="panel-tabs" role="tablist">
+            <button data-panel="problems">PROBLEMAS <span class="p-count">0</span></button>
+            <button data-panel="output">SAÍDA</button>
+            <button data-panel="terminal" class="active">TERMINAL</button>
+          </div>
+          <div class="panel-actions">
+            <button id="panelMax" title="Maximizar Tamanho do Painel">⌃</button>
+            <button id="panelClose" title="Fechar Painel">✕</button>
+          </div>
+        </div>
+        <div id="panelProblems" class="panel-body hidden"><p class="hint" style="padding:10px 12px">Nenhum problema detectado no workspace.</p></div>
+        <div id="panelOutput" class="panel-body hidden"></div>
+        <div id="terminalWrap" class="panel-body">
+          <div id="terminalOut"></div>
+          <div class="term-line"><span id="termPrompt">mini-code:~$</span><input id="termInput" autocomplete="off" spellcheck="false"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== Status bar escura ===== -->
+  <footer id="statusbar">
+    <span class="sb-item sb-remote" title="Abrir uma Janela Remota — decorativo">&gt;&lt;</span>
+    <span class="sb-item" id="sbTermMode" title="Terminal: virtual (estático) ou real (terminal_server.py)">terminal: virtual</span>
+    <span class="sb-item" id="sbBranch" title="main — decorativo"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px"><circle cx="6" cy="5.5" r="2.3"/><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="7.5" r="2.3"/><path d="M6 7.8v8.4M18 9.8c0 4.6-5.8 3.1-9.3 5.3"/></svg> <span id="sbBranchText">main</span></span>
+    <span class="sb-item" title="Sincronizar Alterações — decorativo"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6.2M21 3.5V8h-4.5"/></svg></span>
+    <span class="sb-item" id="sbErrors" title="Problemas"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-1px"><circle cx="12" cy="12" r="8.5"/><path d="M6.2 6.2l11.6 11.6"/></svg> <span id="sbErrN">0</span> <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="vertical-align:-1px"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v4.5" stroke-linecap="round"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg> <span id="sbWarnN">0</span></span>
+    <span class="sb-right">
+      <span class="sb-item" id="sbPos">Ln 1, Col 1</span>
+      <span class="sb-item" id="sbIndent">Espaços: 2</span>
+      <span class="sb-item" title="Fim de Linha">LF</span>
+      <span class="sb-item">UTF-8</span>
+      <span class="sb-item" id="sbLang">Texto</span>
+      <span class="sb-item" id="sbTheme" title="Selecionar Tema de Cor">Dark Modern</span>
+      <span class="sb-item" id="sbLayout" title="Layout do teclado">Layout: Portuguese (Brazilian ABNT)</span>
+      <span class="sb-item" title="Notificações"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M6 16.5v-5.2a6 6 0 1 1 12 0v5.2L19.6 20H4.4z"/><path d="M10.2 21.2a2 2 0 0 0 3.6 0"/></svg></span>
+    </span>
+  </footer>
+</div>
+
+<div id="fileDialog" class="hidden" role="dialog" aria-label="Arquivo">
+  <h3 id="fileDialogTitle">Novo Arquivo</h3>
+  <label id="fileDialogLabel" for="fileDialogInput">Nome:</label>
+  <input id="fileDialogInput" type="text">
+  <p id="fileDialogError" class="dlg-error"></p>
+  <div class="dlg-actions"><button id="fileDialogCancel">Cancelar</button><button id="fileDialogOk" class="dlg-primary">OK</button></div>
+</div>
+<div id="confirmDialog" class="hidden" role="dialog" aria-label="Confirmar">
+  <h3 id="confirmTitle">Confirmar</h3>
+  <p id="confirmText"></p>
+  <div class="dlg-actions"><button id="confirmCancel">Cancelar</button><button id="confirmOk" class="dlg-danger">Excluir</button></div>
+</div>
+<div id="ctxMenu" class="hidden"></div>
+<div id="shortcutsDialog" class="hidden" role="dialog" aria-label="Atalhos de teclado">
+  <h3>Atalhos de Teclado</h3>
+  <input id="shortcutsSearch" type="search" placeholder="Pesquisar atalhos…">
+  <div id="shortcutsList">
+    <h4>Geral</h4>
+    <div class="sc-row"><span>Paleta de Comandos</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> / <kbd>F1</kbd></span></div>
+    <div class="sc-row"><span>Ir para o Arquivo (Quick Open)</span><span><kbd>Ctrl</kbd>+<kbd>P</kbd></span></div>
+    <div class="sc-row"><span>Configurações</span><span><kbd>Ctrl</kbd>+<kbd>,</kbd></span></div>
+    <div class="sc-row"><span>Esta tabela de atalhos</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd> depois <kbd>S</kbd></span></div>
+    <div class="sc-row"><span>Alternar Barra Lateral</span><span><kbd>Ctrl</kbd>+<kbd>B</kbd></span></div>
+    <div class="sc-row"><span>Alternar Painel / Terminal</span><span><kbd>Ctrl</kbd>+<kbd>J</kbd> / <kbd>Ctrl</kbd>+<kbd>`</kbd></span></div>
+    <div class="sc-row"><span>Problemas</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd></span></div>
+    <div class="sc-row"><span>Tela cheia</span><span><kbd>F11</kbd></span></div>
+    <h4>Arquivos</h4>
+    <div class="sc-row"><span>Salvar</span><span><kbd>Ctrl</kbd>+<kbd>S</kbd></span></div>
+    <div class="sc-row"><span>Salvar Tudo</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></span></div>
+    <div class="sc-row"><span>Novo Arquivo</span><span><kbd>Ctrl</kbd>+<kbd>N</kbd>*</span></div>
+    <div class="sc-row"><span>Abrir Arquivo</span><span><kbd>Ctrl</kbd>+<kbd>O</kbd></span></div>
+    <div class="sc-row"><span>Renomear (árvore: item · editor: símbolo)</span><span><kbd>F2</kbd></span></div>
+    <div class="sc-row"><span>Fechar editor ativo</span><span><kbd>Ctrl</kbd>+<kbd>F4</kbd>*</span></div>
+    <div class="sc-row"><span>Reabrir editor fechado</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></span></div>
+    <div class="sc-row"><span>Ciclar editores</span><span><kbd>Ctrl</kbd>+<kbd>Tab</kbd>* / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd></span></div>
+    <h4>Editor</h4>
+    <div class="sc-row"><span>Localizar / Substituir</span><span><kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>H</kbd></span></div>
+    <div class="sc-row"><span>Ir para a Linha/Coluna</span><span><kbd>Ctrl</kbd>+<kbd>G</kbd></span></div>
+    <div class="sc-row"><span>Sugestões (IntelliSense)</span><span><kbd>Ctrl</kbd>+<kbd>Espaço</kbd></span></div>
+    <div class="sc-row"><span>Selecionar próxima ocorrência</span><span><kbd>Ctrl</kbd>+<kbd>D</kbd></span></div>
+    <div class="sc-row"><span>Selecionar linha</span><span><kbd>Ctrl</kbd>+<kbd>L</kbd></span></div>
+    <div class="sc-row"><span>Comentar/descomentar linha</span><span><kbd>Ctrl</kbd>+<kbd>/</kbd></span></div>
+    <div class="sc-row"><span>Mover linha para cima/baixo</span><span><kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd></span></div>
+    <div class="sc-row"><span>Copiar linha para cima/baixo</span><span><kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd></span></div>
+    <div class="sc-row"><span>Excluir linha</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd></span></div>
+    <div class="sc-row"><span>Inserir linha abaixo/acima</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd></span></div>
+    <div class="sc-row"><span>Ir para o início/fim do arquivo</span><span><kbd>Ctrl</kbd>+<kbd>Home</kbd> / <kbd>Ctrl</kbd>+<kbd>End</kbd></span></div>
+    <div class="sc-row"><span>Executar (por linguagem)</span><span><kbd>F5</kbd></span></div>
+    <h4>Navegação</h4>
+    <div class="sc-row"><span>Voltar / Avançar</span><span><kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd></span></div>
+    <div class="sc-row"><span>Ir para a Definição</span><span><kbd>F12</kbd></span></div>
+    <div class="sc-row"><span>Encontrar Referências</span><span><kbd>Shift</kbd>+<kbd>F12</kbd></span></div>
+    <div class="sc-row"><span>Ir para o Símbolo (arquivo / workspace)</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> / <kbd>Ctrl</kbd>+<kbd>T</kbd></span></div>
+    <div class="sc-row"><span>Pré-visualizar HTML/Markdown</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></span></div>
+    <h4>Explorador</h4>
+    <div class="sc-row"><span>Navegar ↑↓ · Abrir <kbd>Enter</kbd></span><span><kbd>↑</kbd><kbd>↓</kbd> <kbd>Enter</kbd></span></div>
+    <div class="sc-row"><span>Renomear item selecionado</span><span><kbd>F2</kbd></span></div>
+    <div class="sc-row"><span>Excluir item selecionado</span><span><kbd>Delete</kbd></span></div>
+    <p class="hint">* Na web o navegador pode reservar alguns atalhos (Ctrl+N, Ctrl+Tab, Ctrl+W) — aqui eles são tratados dentro da página quando o navegador permite.</p>
+  </div>
+  <div class="dlg-actions"><button id="shortcutsClose">Fechar</button></div>
+</div>
+<div id="wakeOverlay" class="hidden" role="status" aria-label="Iniciando">
+  <div class="wake-card">
+    <div class="wake-spinner"></div>
+    <h3>Iniciando o terminal…</h3>
+    <p id="wakeText">Acordando o servidor — no plano free ele pode levar ~1 min na primeira vez.</p>
+    <button id="wakeCancel">Continuar sem terminal real</button>
+  </div>
+</div>
+<div id="palette" class="hidden" role="dialog" aria-label="Paleta de comandos">
+  <input id="paletteInput" type="text" placeholder="Digite um comando ou pesquise arquivos…">
+  <div id="paletteList"></div>
+</div>
+
+<div id="settings" class="hidden" role="dialog" aria-label="Configurações">
+  <h3>Configurações — mini-code</h3>
+  <label>Tamanho da fonte do editor <input id="optFont" type="number" min="10" max="28" value="14"></label>
+  <label>Tamanho do tab <input id="optTab" type="number" min="1" max="8" value="2"></label>
+  <label>Minimapa <input id="optMinimap" type="checkbox" checked></label>
+  <label>Auto Save (salvar ao digitar) <input id="optAutoSave" type="checkbox"></label>
+  <label>Página inicial na inicialização <input id="optWelcome2" type="checkbox" checked></label>
+  <label>Servidor do terminal (URL, ex.: https://term.seusite.com) <input id="optServerUrl" type="text" placeholder="vazio = mesmo domínio" style="width:190px;background:var(--input);color:var(--fg);border:1px solid var(--border-strong);border-radius:4px;padding:4px 7px"></label>
+  <p class="hint">Pra usar o front na Vercel com o terminal em outro host: preencha a URL do backend (com https) e recarregue. Ou abra com ?server=https://term.seusite.com</p>
+  <button id="resetWsBtn" type="button">Redefinir workspace demo</button>
+  <p class="hint">Persistido em localStorage deste navegador.</p>
+  <button id="settingsClose">Fechar</button>
+</div>
+
+<div id="about" class="hidden" role="dialog" aria-label="Sobre">
+  <h3>Sobre o mini-code</h3>
+  <p>Recriação clean-room da interface do VS Code para a web (`vscode.dev`/`github.dev`), feita para portfólio. Código original — não é da Microsoft e não usa o binário do Visual Studio Code.</p>
+  <p class="hint">Engenharia reversa do produto real: ../REPORT.md</p>
+  <button id="aboutClose">OK</button>
+</div>
+<input id="fileInput" type="file" multiple accept=".txt,.md,.js,.ts,.py,.html,.css,.json,.java,.c,.cpp,.go,.rs,.sh,.yml,.yaml,.toml" class="hidden">
+<script src="app.js"></script>
+</body>
+</html>
