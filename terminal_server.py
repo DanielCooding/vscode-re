@@ -14,10 +14,14 @@ import argparse
 import json
 import mimetypes
 import os
+import re
 import secrets
 import shutil
 import subprocess
 import sys
+import threading
+import time
+from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -36,6 +40,22 @@ ROOT = Path.cwd().resolve()
 APP_DIR = ROOT / "app"
 TOKEN = ""
 CORS_ORIGIN = os.environ.get("MINI_CODE_CORS_ORIGIN", "*")
+EXEC_HITS = {}
+EXEC_LOCK = threading.Lock()
+DANGEROUS = re.compile(r"\brm\s+-[a-z]*r[a-z]*f?\s+/($|\s)|:\s*\(\s*\)\s*\{|\bmkfs\b|\bdd\s+if=|\b(shutdown|reboot|poweroff)\b|\bchmod\s+-R\s+777\s+/", re.I)
+
+
+def exec_rate_ok(ip):
+    """Máx. 30 comandos/min por IP (proteção do modo demo público)."""
+    now = time.time()
+    with EXEC_LOCK:
+        dq = EXEC_HITS.setdefault(ip, deque())
+        while dq and now - dq[0] > 60:
+            dq.popleft()
+        if len(dq) >= 30:
+            return False
+        dq.append(now)
+        return True
 
 
 def inside_root(rel):
@@ -194,6 +214,10 @@ class Handler(BaseHTTPRequestHandler):
                 cmd = str(body.get("cmd") or "").strip()
                 if not cmd or len(cmd) > 4000:
                     return self.send_json(400, {"error": "comando vazio ou longo demais"})
+                if DANGEROUS.search(cmd):
+                    return self.send_json(403, {"error": "comando destrutivo bloqueado no demo público"})
+                if not exec_rate_ok(self.client_address[0]):
+                    return self.send_json(429, {"error": "muitos comandos por minuto — espera um pouco"})
                 code, out, err = run_command(cmd, str(body.get("cwd") or ""), body.get("timeout", 30))
                 return self.send_json(200, {"code": code, "stdout": out, "stderr": err})
             if path == "/api/write":

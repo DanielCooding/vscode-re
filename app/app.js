@@ -22,6 +22,13 @@ let active = null;
 let timeline = [];
 let settings = { font: 14, tab: 2, theme: "dark", minimap: true, welcome: true, autoSave: false, installedExts: {} };
 try { Object.assign(settings, JSON.parse(localStorage.getItem("mini-code-settings") || "{}")); } catch (e) { /* mantém defaults */ }
+try {
+  const urlToken = new URLSearchParams(location.search).get("token");
+  if (urlToken) {
+    settings.serverToken = urlToken;
+    try { localStorage.setItem("mini-code-settings", JSON.stringify(settings)); } catch (e) { /* sem storage */ }
+  }
+} catch (e) { /* URL indisponível */ }
 let emptyFolders = new Set();
 let commits = [];
 let cwd = "";
