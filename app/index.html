@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>mini-code — VS Code para a web (recriação clean-room de portfólio)</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#1e1e1e">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -164,7 +166,7 @@
           <button id="moreBtn" title="Mais Ações… (decorativo)">···</button>
         </div>
       </div>
-      <div id="breadcrumbs" aria-label="Trilha de navegação"></div>
+      <div class="editor-context"><div id="breadcrumbs" aria-label="Trilha de navegação"></div><button id="codeHealth" type="button" aria-label="Ver problemas do código"><span class="health-dot" aria-hidden="true"></span><span id="codeHealthLabel">Verificando…</span></button></div>
 
       <div id="welcomePage">
         <div class="welcome-grid">
@@ -227,7 +229,7 @@
               </div>
             </div>
           </div>
-          <div id="minimap" title="Minimapa — clique para navegar"><div id="minimapInner"></div><div id="minimapView"></div></div>
+          <div id="minimap" role="slider" tabindex="0" aria-label="Navegar pelas linhas do código" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1" title="Minimapa: arraste, clique ou use a roda do mouse"><div id="minimapInner" aria-hidden="true"></div><div id="minimapView" aria-hidden="true"></div><div id="minimapIssues"></div><div id="minimapHint" aria-hidden="true"></div></div>
         </div>
         <div id="previewPane" class="hidden">
           <div class="preview-head">
@@ -402,6 +404,8 @@
   <button id="aboutClose">OK</button>
 </div>
 <input id="fileInput" type="file" multiple accept=".txt,.md,.js,.ts,.py,.html,.css,.json,.java,.c,.cpp,.go,.rs,.sh,.yml,.yaml,.toml" class="hidden">
+<script src="vendor/acorn.js"></script>
+<script src="editor-utils.js"></script>
 <script src="app.js"></script>
 <script src="mobile.js"></script>
 </body>

@@ -426,3 +426,34 @@ body.light #activity button.active{color:var(--fg);box-shadow:inset 2px 0 0 var(
  #banner{min-height:36px;flex-basis:auto;padding-block:6px;font-size:12px}
  #mobileCodeKeys button,#mobileTermSend,.panel-tabs button,.panel-actions button{min-height:44px}
 }
+
+/* Readable minimap with consistent coordinates and directly actionable diagnostics. */
+.editor-context{display:flex;align-items:center;min-width:0;flex:none;border-bottom:1px solid var(--border)}
+.editor-context #breadcrumbs{flex:1;min-width:0;border:0}
+#codeHealth{display:flex;align-items:center;gap:6px;flex:none;margin-right:8px;min-height:28px;padding:4px 8px;font-size:11px;border-radius:4px;color:var(--muted)}
+#codeHealth[hidden]{display:none}
+.health-dot{width:6px;height:6px;flex:none;border-radius:50%;background:#73b77a}
+#codeHealth[data-severity=error]{color:#f48771}
+#codeHealth[data-severity=warn]{color:#e8b93e}
+#codeHealth[data-severity=error] .health-dot{background:#f48771}
+#codeHealth[data-severity=warn] .health-dot{background:#e8b93e}
+#codeHealth:focus-visible,#minimap:focus-visible{outline:1px solid var(--accent);outline-offset:-2px}
+#minimap{flex:0 0 clamp(106px,10vw,150px);cursor:grab;touch-action:none;background:var(--sidebar)}
+#minimap:active{cursor:grabbing}
+#minimapInner{left:10px;right:18px;opacity:.9}
+#minimap:hover #minimapInner,#minimap:focus-visible #minimapInner{opacity:1}
+#minimapView{left:3px;right:14px;background:#a4b7cf26;border:1px solid var(--accent);border-radius:3px;min-height:0}
+#minimap:hover #minimapView{background:#a4b7cf40;border-color:#b9c5d6}
+#minimapHint{display:none;position:absolute;left:5px;padding:3px 6px;background:var(--input);border:1px solid var(--border-strong);border-radius:3px;font-size:10px;color:var(--fg);z-index:5;pointer-events:none;white-space:nowrap}
+#minimap:hover #minimapHint{display:block}
+.mm-issue{position:absolute;right:2px;width:10px;min-height:8px;padding:0;background:#e8b93e;border:1px solid #0003;border-radius:2px;z-index:4;cursor:pointer}
+.mm-issue[data-severity=error]{background:#f48771}
+.mm-issue:hover,.mm-issue:focus-visible{width:16px;min-height:10px;outline:1px solid var(--fg)}
+#gutter .gl{position:relative}
+#gutter .gl[data-severity]{cursor:pointer;color:#e8b93e}
+#gutter .gl[data-severity=error]{color:#f48771}
+#gutter .gl[data-severity]::before{content:'';position:absolute;left:7px;top:.55em;width:6px;height:6px;border-radius:50%;background:#e8b93e}
+#gutter .gl[data-severity=error]::before{background:#f48771}
+.problem-item{width:100%;text-align:left;border:0;background:none;min-height:38px}
+.problem-item:focus-visible{outline:1px solid var(--accent);outline-offset:-2px}
+@media(max-width:720px){#codeHealth{min-height:40px;max-width:130px;font-size:11px;padding:4px 6px;margin-right:3px}.editor-context #breadcrumbs{min-height:40px}.problem-item{min-height:48px}.problem-item small{overflow-wrap:anywhere}}

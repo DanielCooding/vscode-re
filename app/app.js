@@ -578,7 +578,9 @@ function findBracketPair(text, idx) {
       const c = text[i], nx = text[i + 1] || "";
       if (inLine) { if (c === "\n") inLine = false; continue; }
       if (inBlock) { if (c === "*" && nx === "/") { inBlock = false; i++; } continue; }
-      if (inStr) { if (c === "\\") i++; else if (c === inStr) inStr = null; continue; }
+      if(inStr && inStr.length===3){if(text.slice(i,i+3)===inStr){inStr=null;i+=2;}continue;}
+    if(isPy && (c===String.fromCharCode(34)||c===String.fromCharCode(39)) && text.slice(i,i+3)===c.repeat(3)){inStr=c.repeat(3);i+=2;continue;}
+    if (inStr) { if (c === "\\") i++; else if (c === inStr) inStr = null; continue; }
       if (c === "/" && nx === "/") { inLine = true; continue; }
       if (c === "/" && nx === "*") { inBlock = true; continue; }
       if (c === '"' || c === "'" || c === "`") { inStr = c; continue; }
@@ -610,7 +612,11 @@ function currentLnCol() {
 function renderGutter(activeLn) {
   const n = editor.value.split("\n").length;
   let html = "";
-  for (let i = 1; i <= n; i++) html += `<span class="gl${i === activeLn ? " active" : ""}">${i}</span>`;
+  const issues=lastDiagnostics.filter(d=>d.path===active);
+  for(let i=1;i<=n;i++){
+    const issue=issues.find(d=>d.line===i);
+    html+=`<span class="gl${i===activeLn?" active":""}"${issue?` data-severity="${issue.sev}" data-issue-line="${i}" title="${escHtml(issue.msg).replace(/"/g,'&quot;')}">`:'>'}${i}</span>`;
+  }
   gutter.innerHTML = html;
   gutter.scrollTop = editor.scrollTop;
 }
@@ -661,35 +667,62 @@ function renderMinimap() {
   if (settings.minimap === false || !isReal(active)) { mm.style.display = "none"; return; }
   mm.style.display = "";
   const lines = editor.value.split("\n");
-  const step = lines.length > 900 ? Math.ceil(lines.length / 900) : 1;
-  const sampled = [];
-  for (let i = 0; i < lines.length; i += step) sampled.push(lines[i]);
+  const layout=currentMinimapLayout();
+  const step=Math.max(1,Math.ceil(lines.length/layout.sampleCount));
+  const sampled=[];
+  for(let i=0;i<lines.length;i+=step)sampled.push(lines[i]);
   let maxChars = 20;
   sampled.forEach((l) => { maxChars = Math.max(maxChars, l.replace(/\t/g, " ".repeat(settings.tab)).length); });
-  const availH = mm.clientHeight || editor.clientHeight || 300;
-  const pitch = sampled.length ? Math.max(1.2, Math.min(5.6, availH / sampled.length)) : 3;
+  maxChars=Math.min(160,maxChars);
+  const pitch=layout.height/Math.max(1,sampled.length);
   const barH = Math.max(1, pitch * 0.62);
   const gap = Math.max(0, pitch - barH);
   let html = "";
   sampled.forEach((line) => {
     if (!line.trim()) { html += `<div class="mm-line" style="height:${barH}px;margin-bottom:${gap}px"></div>`; return; }
-    const segs = minimapSegments(line)
+    const segs = minimapSegments(line.slice(0,160))
       .map((s) => `<span class="mm-seg" style="width:${(s.text.length / maxChars * 100).toFixed(2)}%;background:${s.color}"></span>`)
       .join("");
     html += `<div class="mm-line" style="height:${barH}px;margin-bottom:${gap}px">${segs}</div>`;
   });
   $("#minimapInner").innerHTML = html;
+  $("#minimapInner").style.top=layout.top+"px";
+  $("#minimapInner").style.height=layout.height+"px";
+  renderMinimapIssues();
   positionMinimapView();
 }
-function positionMinimapView() {
-  const mm = $("#minimap"), view = $("#minimapView");
-  if (!mm || mm.style.display === "none") return;
-  const sh = editor.scrollHeight, ch = editor.clientHeight, h = mm.clientHeight || 200;
-  const vh = Math.max(16, h * (ch / Math.max(sh, ch)));
-  const maxTop = Math.max(0, h - vh);
-  const ratio = sh > ch ? editor.scrollTop / (sh - ch) : 0;
-  view.style.height = vh + "px"; view.style.top = (ratio * maxTop) + "px";
+function currentMinimapLayout(){
+  const lines=editor.value.split("\n").length;
+  const maxScroll=Math.max(0,editor.scrollHeight-editor.clientHeight);
+  return MiniCodeEditorUtils.minimapLayout(lines,$("#minimap").clientHeight||300,editor.clientHeight/(editorFontSize()*1.5),maxScroll?editor.scrollTop/maxScroll:0);
 }
+function positionMinimapView(){
+  const mm=$("#minimap"),view=$("#minimapView");if(mm.style.display==="none")return;
+  const layout=currentMinimapLayout();
+  view.style.height=layout.thumbHeight+"px";view.style.top=layout.thumbTop+"px";
+  mm.setAttribute("aria-valuemax",String(layout.lineCount));mm.setAttribute("aria-valuenow",String(currentLnCol().ln));
+  mm.setAttribute("aria-valuetext",`Linha ${currentLnCol().ln} de ${layout.lineCount}`);
+}
+function renderMinimapIssues(){
+  const layout=currentMinimapLayout(),summary=MiniCodeEditorUtils.diagnosticSummary(lastDiagnostics,active);
+  $("#minimapIssues").innerHTML=summary.issues.map(d=>`<button type="button" class="mm-issue" data-line="${d.line}" data-col="${d.col}" data-severity="${d.sev}" style="top:${layout.top+(d.line-1)/layout.lineCount*layout.height}px" aria-label="${d.sev==='error'?'Erro':'Aviso'} na linha ${d.line}" title="${escHtml(d.msg).replace(/"/g,'&quot;')}"></button>`).join('');
+}
+function showCodeProblems(){
+  $("#panel").classList.remove("hidden");switchPanelTab("problems");refreshDiagnostics();
+}
+function renderCodeHealth(){
+  const {errors,warnings}=MiniCodeEditorUtils.diagnosticSummary(lastDiagnostics,active);
+  const button=$("#codeHealth"),label=$("#codeHealthLabel");
+  button.hidden=!isReal(active);button.dataset.severity=errors?'error':warnings?'warn':'ok';
+  label.textContent=errors?`${errors} erro${errors===1?'':'s'}`:warnings?`${warnings} aviso${warnings===1?'':'s'}`:'Sem alertas';
+  button.title='Verificação de sintaxe: abrir problemas';
+  renderGutter(currentLnCol().ln);renderMinimapIssues();
+}
+$("#codeHealth").onclick=showCodeProblems;
+$("#sbErrors").onclick=showCodeProblems;
+$("#sbErrors").setAttribute('role','button');$("#sbErrors").tabIndex=0;
+$("#sbErrors").addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();showCodeProblems();}});
+gutter.addEventListener('click',event=>{const item=event.target.closest('[data-issue-line]');if(item){showCodeProblems();gotoLine(Number(item.dataset.issueLine));}});
 function scheduleMinimap() { clearTimeout(mmTimer); mmTimer = setTimeout(renderMinimap, 140); }
 function syncHighlight() {
   if (!isReal(active)) return;
@@ -975,13 +1008,13 @@ function saveAsDownload() {
   termLine("download: " + active); showPanel();
 }
 function newUntitled() { promptNewFile(); }
-function gotoLine(n, col) {
+function gotoLine(n, col, focus = true) {
   if (!isReal(active) || !Number.isFinite(n)) return;
   const lines = editor.value.split("\n");
   n = Math.max(1, Math.min(lines.length, n));
   let pos = 0; for (let i = 0; i < n - 1; i++) pos += lines[i].length + 1;
   if (col) pos += Math.max(0, Math.min(lines[n - 1].length, col - 1));
-  editor.focus(); editor.setSelectionRange(pos, pos);
+  if (focus) editor.focus(); editor.setSelectionRange(pos, pos);
   editor.scrollTop = Math.max(0, (n - 1) * editorFontSize() * 1.5 - 80);
   syncHighlight(); updateStatus();
 }
@@ -1639,12 +1672,29 @@ function doEditorReplace(replaceAll) {
 }
 $("#editorReplaceBtn").onclick = () => doEditorReplace(false);
 $("#editorReplaceAllBtn").onclick = () => doEditorReplace(true);
-$("#minimap").addEventListener("mousedown", (e) => {
-  const rect = e.currentTarget.getBoundingClientRect();
-  const ratio = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-  const lines = editor.value.split("\n").length;
-  gotoLine(Math.max(1, Math.floor(ratio * lines) + 1));
+const minimap=$("#minimap");let minimapDragging=false;
+function navigateMinimap(event){
+  const line=MiniCodeEditorUtils.minimapLineAt(event.clientY-minimap.getBoundingClientRect().top,currentMinimapLayout());
+  gotoLine(line,1,false);
+}
+minimap.addEventListener('pointerdown',event=>{
+  if(event.target.closest('.mm-issue'))return;
+  event.preventDefault();minimapDragging=true;minimap.setPointerCapture(event.pointerId);navigateMinimap(event);
 });
+minimap.addEventListener('pointermove',event=>{
+  const line=MiniCodeEditorUtils.minimapLineAt(event.clientY-minimap.getBoundingClientRect().top,currentMinimapLayout());
+  const hint=$("#minimapHint");hint.textContent='Linha '+line;hint.style.top=Math.min(minimap.clientHeight-26,Math.max(0,event.clientY-minimap.getBoundingClientRect().top))+"px";
+  if(minimapDragging)navigateMinimap(event);
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])minimap.addEventListener(type,()=>{minimapDragging=false;});
+minimap.addEventListener('wheel',event=>{event.preventDefault();editor.scrollTop+=event.deltaY*(event.deltaMode===1?editorFontSize()*1.5:1);},{passive:false});
+minimap.addEventListener('keydown',event=>{
+  const keys={ArrowDown:5,ArrowUp:-5,PageDown:Math.floor(editor.clientHeight/(editorFontSize()*1.5)),PageUp:-Math.floor(editor.clientHeight/(editorFontSize()*1.5))};
+  let line=event.key==='Home'?1:event.key==='End'?editor.value.split('\n').length:currentLnCol().ln+(keys[event.key]||0);
+  if(event.key in keys||['Home','End'].includes(event.key)){event.preventDefault();gotoLine(line,1,false);}
+});
+minimap.addEventListener('click',event=>{const marker=event.target.closest('.mm-issue');if(marker){showCodeProblems();gotoLine(Number(marker.dataset.line),Number(marker.dataset.col));}});
+new ResizeObserver(()=>{if(isReal(active))scheduleMinimap();}).observe(minimap);
 
 // ---------- painel: abas + terminal sandbox ----------
 function switchPanelTab(name) {
@@ -1848,9 +1898,11 @@ function scanDelimiters(text, isPy) {
   let line = 1, inStr = null, inLine = false, inBlock = false, prevSig = "";
   for (let i = 0; i < text.length; i++) {
     const c = text[i], nx = text[i + 1] || "";
-    if (c === "\n") { line++; inLine = false; if (inStr && inStr !== "`") inStr = null; continue; }
+    if (c === "\n") { line++; inLine = false; if (inStr && inStr !== "`" && inStr.length===1) inStr = null; continue; }
     if (inLine) continue;
     if (inBlock) { if (c === "*" && nx === "/") { inBlock = false; i++; } continue; }
+    if(inStr && inStr.length===3){if(text.slice(i,i+3)===inStr){inStr=null;i+=2;}continue;}
+    if(isPy && (c===String.fromCharCode(34)||c===String.fromCharCode(39)) && text.slice(i,i+3)===c.repeat(3)){inStr=c.repeat(3);i+=2;continue;}
     if (inStr) { if (c === "\\") i++; else if (c === inStr) { inStr = null; prevSig = '"'; } continue; }
     if (c === "/" && nx === "/") { inLine = true; continue; }
     if (c === "/" && nx === "*") { inBlock = true; continue; }
@@ -1900,20 +1952,34 @@ function diagnosticsFor(path, content) {
     }
     return out;
   }
-  if (lang === "javascript" || lang === "typescript") {
-    scanDelimiters(content, false).forEach((d) => out.push({ path, sev: "error", line: d.line, col: 1, msg: d.msg }));
-    if (lang === "javascript" && !/^\s*(import|export)\b/m.test(content) && !/\bawait\b/.test(content)) {
-      try { new Function(content); } catch (e) { if (e instanceof SyntaxError) out.push({ path, sev: "error", line: 1, col: 1, msg: "Sintaxe JavaScript: " + e.message }); }
+  if (lang === "javascript") {
+    try {
+      if (typeof acorn !== 'undefined') acorn.parse(content,{ecmaVersion:'latest',sourceType:/^\s*(import|export)\b/m.test(content)?'module':'script',allowAwaitOutsideFunction:true,allowReturnOutsideFunction:true,locations:true});
+      else new Function(content);
+    } catch(error) {
+      out.push({path,sev:'error',line:error.loc?.line||1,col:(error.loc?.column??0)+1,msg:'Sintaxe JavaScript: '+error.message.replace(/\s*\(\d+:\d+\)$/,'')});
     }
+  } else if (lang === "typescript") {
+    scanDelimiters(content,false).forEach(d=>out.push({path,sev:'error',line:d.line,col:1,msg:d.msg}));
   } else if (lang === "css") {
     scanDelimiters(content, false).forEach((d) => out.push({ path, sev: "error", line: d.line, col: 1, msg: d.msg }));
   } else if (lang === "python") {
     scanDelimiters(content, true).forEach((d) => out.push({ path, sev: "error", line: d.line, col: 1, msg: d.msg }));
   } else if (lang === "html") {
+    // Raw-text contents are not HTML tags; still check embedded code syntax.
+    const markup=content.replace(/<(script|style|textarea|title)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi,(whole,tag,attrs,body,offset)=>{
+      if(tag.toLowerCase()==='script'||tag.toLowerCase()==='style'){
+        const extension=tag.toLowerCase()==='style'?'css':/type\s*=\s*["'](?:application\/ld\+json|application\/json)["']/i.test(attrs)?'json':'js';
+        const lineOffset=content.slice(0,offset+whole.indexOf('>')+1).split('\n').length-1;
+        for(const diagnostic of diagnosticsFor('embedded.'+extension,body))
+          out.push({...diagnostic,path,line:diagnostic.line+lineOffset});
+      }
+      return '<'+tag+attrs+'>'+body.replace(/[^\n]/g,' ')+'</'+tag+'>';
+    });
     const voidTags = new Set("area base br col embed hr img input link meta param source track wbr".split(" "));
     const stack = []; const re = /<!--[\s\S]*?-->|<!doctype[^>]*>|<\/?([a-zA-Z][\w-]*)[^>]*?(\/?)>/gi;
     let m;
-    while ((m = re.exec(content))) {
+    while ((m = re.exec(markup))) {
       if (!m[1]) continue;
       const tag = m[1].toLowerCase(), line = content.slice(0, m.index).split("\n").length;
       const isClose = m[0].startsWith("</"), selfClose = m[2] === "/" || voidTags.has(tag);
@@ -1936,6 +2002,7 @@ function refreshDiagnostics() {
   const eN = $("#sbErrN"), wN = $("#sbWarnN");
   if (eN) eN.textContent = errs; if (wN) wN.textContent = warns;
   document.querySelectorAll(".p-count").forEach((el) => { el.textContent = lastDiagnostics.length; });
+  renderCodeHealth();
   const box = $("#panelProblems");
   if (!box) return;
   if (!lastDiagnostics.length) { box.innerHTML = '<p class="hint" style="padding:10px 12px">Nenhum problema detectado no workspace.</p>'; return; }
@@ -1943,10 +2010,10 @@ function refreshDiagnostics() {
     ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f48771" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6" stroke-linecap="round"/></svg>'
     : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#e8b93e" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v4.5" stroke-linecap="round"/></svg>';
   box.innerHTML = lastDiagnostics.map((d, i) =>
-    `<div class="problem-item" data-i="${i}"><span class="p-ic">${icon(d.sev)}</span><span>${escHtml(d.msg)}<small>${escHtml(d.path)} [${d.line}, ${d.col}]</small></span></div>`).join("");
+    `<button type="button" class="problem-item" data-i="${i}"><span class="p-ic">${icon(d.sev)}</span><span>${escHtml(d.msg)}<small>${escHtml(d.path)} [${d.line}, ${d.col}]</small></span></button>`).join("");
   box.querySelectorAll(".problem-item").forEach((el) => el.onclick = () => {
     const d = lastDiagnostics[Number(el.dataset.i)];
-    openFile(d.path); gotoLine(d.line);
+    openFile(d.path); gotoLine(d.line,d.col);
   });
 }
 
