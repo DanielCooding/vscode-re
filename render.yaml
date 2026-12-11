@@ -9,3 +9,5 @@ services:
     envVars:
       - key: MINI_CODE_TOKEN
         sync: false
+      - key: MINI_CODE_STARTER
+        value: hello

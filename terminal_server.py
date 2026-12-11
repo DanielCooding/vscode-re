@@ -46,6 +46,33 @@ SESSIONS_DIR = Path(tempfile.gettempdir()) / "mini-code-sessions"
 SESSION_LOCK = threading.Lock()
 SESSION_TTL_SECONDS = 15 * 60
 SESSION_MAX_BYTES = 100 * 1024 * 1024
+# Modo demo público: sessão nasce só com um index.html "Olá, mundo!" (sem o repo inteiro).
+# Liga com MINI_CODE_STARTER=hello (ou automaticamente quando RENDER está presente, como no Render).
+_starter_env = os.environ.get("MINI_CODE_STARTER", "").lower()
+STARTER_MODE = _starter_env not in ("off", "0") and (_starter_env in ("hello", "demo", "1") or bool(os.environ.get("RENDER")))
+STARTER_INDEX_HTML = """<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Olá, mundo!</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #1e1e1e; color: #d4d4d4; font-family: system-ui, sans-serif; }
+  main { text-align: center; }
+  h1 { font-size: 42px; margin: 0 0 8px; }
+  p { color: #9cdcfe; margin: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Olá, mundo!</h1>
+  <p>Edite este arquivo e aperte F5 para ver a pré-visualização.</p>
+</main>
+<script>
+  console.log("Olá a partir do seu navegador!");
+</script>
+</body>
+</html>
+"""
 
 
 def valid_sid(sid):
@@ -76,6 +103,10 @@ def session_root(sid, create=False):
         if not dest.exists():
             if not create:
                 return ROOT
+            if STARTER_MODE:
+                dest.mkdir(parents=True, exist_ok=True)
+                (dest / "index.html").write_text(STARTER_INDEX_HTML, encoding="utf-8")
+                return dest
             total = 0
             too_big = False
             for dirpath, dirnames, filenames in os.walk(ROOT):
@@ -254,7 +285,7 @@ class Handler(BaseHTTPRequestHandler):
             if not self.authed():
                 return self.send_json(401, {"error": "token inválido ou ausente"})
             if path == "/api/ping":
-                return self.send_json(200, {"ok": True, "mode": "server", "rootName": ROOT.name})
+                return self.send_json(200, {"ok": True, "mode": "server", "rootName": "mini-code" if STARTER_MODE else ROOT.name})
             if path == "/api/workspace":
                 return self.send_json(200, collect_workspace(self.request_root(create=True)))
             return self.send_json(404, {"error": "rota não encontrada"})
