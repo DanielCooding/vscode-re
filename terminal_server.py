@@ -5,10 +5,11 @@
     python terminal_server.py --port 8080 --root C:\\meu\\projeto --open
     MINI_CODE_TOKEN=segredo python terminal_server.py --host 0.0.0.0 --token segredo
 
-Segurança: padrão bind 127.0.0.1 (só este PC). Host não-local exige --token
-(sem token ele nem sobe). Comandos executam com os direitos do usuário que
-rodou o servidor, dentro da pasta --root. NÃO exponha publicamente sem token.
-Só biblioteca padrão.
+Segurança: padrão bind 127.0.0.1 (só este PC). Em host não-local, defina
+--token/MINI_CODE_TOKEN; sem token ele sobe em modo demo público (com aviso
+no log) — qualquer pessoa com a URL executa comandos neste container.
+Comandos executam com os direitos do usuário que rodou o servidor, dentro
+da pasta --root. Só biblioteca padrão.
 """
 import argparse
 import json
@@ -282,7 +283,9 @@ def main():
     TOKEN = args.token or ""
     loopback = args.host in ("127.0.0.1", "localhost", "::1")
     if not loopback and not TOKEN:
-        ap.error("host não-local exige --token (ou MINI_CODE_TOKEN): recusando subir sem autenticação")
+        # Modo demo público intencional (ex.: terminal liberado no Render):
+        # sobe sem token, mas avisa alto no log. Para proteger, defina MINI_CODE_TOKEN.
+        print("AVISO DE SEGURANCA: sem token em host publico — qualquer pessoa com esta URL pode executar comandos neste container.", file=sys.stderr)
     if not (APP_DIR / "index.html").exists():
         ap.error(f"app não encontrado em {APP_DIR} (esperado <raiz>/app/index.html)")
 
