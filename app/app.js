@@ -84,7 +84,16 @@ function serverBase() {
   let stored = "";
   try { stored = localStorage.getItem("mini-code-server-url") || ""; } catch (e) { /* ignora */ }
   const b = fromParam || stored || (settings && settings.serverUrl) || "";
-  return String(b).replace(/\/$/, "");
+  if (b === "none") return "";
+  if (b) return String(b).replace(/\/$/, "");
+  // Front fora do backend (ex.: Vercel): usa o backend público deste projeto como padrão.
+  // Override: ?server=https://outro-host ou ?server=none para desligar.
+  try {
+    if (/^https?:$/.test(location.protocol) && !["localhost", "127.0.0.1", ""].includes(location.hostname)) {
+      return "https://vscode-re.onrender.com";
+    }
+  } catch (e) { /* ignora */ }
+  return "";
 }
 function setTermModeUI() {
   const el = $("#sbTermMode");
@@ -109,10 +118,11 @@ async function detectServer() {
       if (settings.serverToken) headers["X-Mini-Code-Token"] = settings.serverToken;
       const res = await fetch(serverBase() + "/api/ping", { headers, signal: ctrl.signal });
       if (res.status === 401) return "unauthorized";
-      if (!res.ok) return false;
-      const data = await res.json();
-      return data && data.mode === "server" ? data : false;
-    } catch (e) { return false; } finally { clearTimeout(t); }
+      if (!res.ok) return { state: "not-server" };
+      let data = null;
+      try { data = await res.json(); } catch (e) { return { state: "not-server" }; }
+      return data && data.mode === "server" ? { state: "ok", data } : { state: "not-server" };
+    } catch (e) { return { state: "unreachable" }; } finally { clearTimeout(t); }
   };
   let tokenAsked = false;
   const askTokenRetry = async (r, timeoutMs) => {
@@ -125,16 +135,19 @@ async function detectServer() {
     return tryPing(timeoutMs);
   };
   const accept = (r) => {
-    serverMode = true; serverRootName = r.rootName || "";
+    serverMode = true; serverRootName = (r.data && r.data.rootName) || "";
     setTermModeUI();
     const ov = $("#wakeOverlay"); if (ov) ov.classList.add("hidden");
     return true;
   };
   let r = await tryPing();
   r = await askTokenRetry(r);
-  if (r && r.mode === "server") return accept(r);
-  // Servidor configurado explicitamente mas dormindo (Render free): espera acordar em vez de cair pro virtual.
-  if (serverBase() && !wakeCancelled && r !== "cancelled") {
+  if (r && r.state === "ok") return accept(r);
+  // Servidor configurado/dormindo (Render free): espera acordar em vez de cair pro virtual.
+  // Host estático puro responde 404 rápido ("not-server") e NÃO entra na espera.
+  const shouldWake = !wakeCancelled && r !== "cancelled" &&
+    (serverBase() || (r && r.state === "unreachable" && /^https?:$/.test(location.protocol)));
+  if (shouldWake) {
     const ov = $("#wakeOverlay"), txt = $("#wakeText");
     if (ov) ov.classList.remove("hidden");
     const started = Date.now(), deadline = started + 75000;
@@ -144,7 +157,7 @@ async function detectServer() {
       r = await tryPing(5000);
       r = await askTokenRetry(r, 5000);
       if (r === "cancelled") break;
-      if (r && r.mode === "server") return accept(r);
+      if (r && r.state === "ok") return accept(r);
       if (txt) txt.textContent = `Acordando o servidor… ${Math.round((Date.now() - started) / 1000)}s — no plano free pode levar ~1 min na primeira vez.`;
     }
     if (ov) ov.classList.add("hidden");
