@@ -1,13 +1,13 @@
 /* mini-code — visual Dark Modern do VS Code para a web (vscode.dev/github.dev), recriação clean-room. */
 :root{
-  --titlebar:#323233; --activity:#181818; --sidebar:#252526; --editor:#1e1e1e;
+  --titlebar:#323233; --activity:#181818; --sidebar:#252526; --editor:#0d141a;
   --tabsbar:#252526; --tab:#2d2d2d; --tab-on:#1e1e1e; --panel:#1e1e1e;
   --fg:#cccccc; --editor-fg:#d4d4d4; --muted:#a6a6a6; --line-num:#858585; --line-num-on:#c6c6c6;
   --border:#2b2b2b; --border-strong:#454545; --accent:#0078d4; --accent-btn:#0e639c;
-  --hover:#2a2d2e; --active-list:#37373d; --selection:#264f78; --current-line:#2a2d2e;
+  --hover:#2a2d2e; --active-list:#37373d; --selection:#264f78; --current-line:#243440;
   --input:#3c3c3c; --status:#181818;
-  --tok-kw:#569cd6; --tok-ctl:#c586c0; --tok-str:#ce9178; --tok-num:#b5cea8; --tok-com:#6a9955;
-  --tok-fn:#dcdcaa; --tok-var:#9cdcfe; --tok-type:#4ec9b0; --tok-tag:#569cd6; --tok-prop:#9cdcfe; --tok-key:#9cdcfe;
+  --tok-kw:#569cd6; --tok-ctl:#c586c0; --tok-str:#ffff00; --tok-num:#b5cea8; --tok-com:#637da3;
+  --tok-fn:#dcdcaa; --tok-var:#9cdcfe; --tok-type:#4ec9b0; --tok-tag:#ff69d4; --tok-prop:#00ff66; --tok-key:#9cdcfe;
 }
 body.light{
   --titlebar:#f3f3f3; --activity:#2c2c2c; --sidebar:#f3f3f3; --editor:#ffffff;
@@ -438,12 +438,12 @@ body.light #activity button.active{color:var(--fg);box-shadow:inset 2px 0 0 var(
 #codeHealth[data-severity=error] .health-dot{background:#f48771}
 #codeHealth[data-severity=warn] .health-dot{background:#e8b93e}
 #codeHealth:focus-visible,#minimap:focus-visible{outline:1px solid var(--accent);outline-offset:-2px}
-#minimap{flex:0 0 clamp(106px,10vw,150px);cursor:grab;touch-action:none;background:var(--sidebar)}
+#minimap{flex:0 0 132px;cursor:grab;touch-action:none;background:var(--editor)}
 #minimap:active{cursor:grabbing}
-#minimapInner{left:10px;right:18px;opacity:.9}
+#minimapInner{left:5px;right:12px;opacity:.72}
 #minimap:hover #minimapInner,#minimap:focus-visible #minimapInner{opacity:1}
-#minimapView{left:3px;right:14px;background:#a4b7cf26;border:1px solid var(--accent);border-radius:3px;min-height:0}
-#minimap:hover #minimapView{background:#a4b7cf40;border-color:#b9c5d6}
+#minimapView{left:0;right:9px;background:#a4b7cf12;border:0;border-radius:0;min-height:0}
+#minimap:hover #minimapView{background:#a4b7cf24}
 #minimapHint{display:none;position:absolute;left:5px;padding:3px 6px;background:var(--input);border:1px solid var(--border-strong);border-radius:3px;font-size:10px;color:var(--fg);z-index:5;pointer-events:none;white-space:nowrap}
 #minimap:hover #minimapHint{display:block}
 .mm-issue{position:absolute;right:2px;width:10px;min-height:8px;padding:0;background:#e8b93e;border:1px solid #0003;border-radius:2px;z-index:4;cursor:pointer}
@@ -457,3 +457,10 @@ body.light #activity button.active{color:var(--fg);box-shadow:inset 2px 0 0 var(
 .problem-item{width:100%;text-align:left;border:0;background:none;min-height:38px}
 .problem-item:focus-visible{outline:1px solid var(--accent);outline-offset:-2px}
 @media(max-width:720px){#codeHealth{min-height:40px;max-width:130px;font-size:11px;padding:4px 6px;margin-right:3px}.editor-context #breadcrumbs{min-height:40px}.problem-item{min-height:48px}.problem-item small{overflow-wrap:anywhere}}
+
+/* Miniature source, using the exact editor token palette. */
+#minimap{border-left:0}
+#minimapInner{opacity:1;overflow:hidden}
+.mm-code{margin:0;padding:0;font:2px/3px Consolas,"Courier New",monospace;white-space:pre;tab-size:2;transform-origin:top left;color:var(--editor-fg)}
+.mm-code .tok-com{font-style:normal}
+#minimapView[hidden]{display:none}

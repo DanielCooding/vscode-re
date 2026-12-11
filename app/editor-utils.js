@@ -3,7 +3,7 @@ window.MiniCodeEditorUtils=Object.freeze({
   minimapLayout(lineCount,trackHeight,visibleLines,scrollRatio){
     lineCount=Math.max(1,lineCount);const top=12;
     const available=Math.max(1,trackHeight-top*2);
-    const height=Math.min(available,lineCount*5);
+    const height=Math.min(available,lineCount*3);
     const sampleCount=Math.min(lineCount,900,Math.max(1,Math.floor(height/2)));
     const thumbHeight=Math.min(height,Math.max(20,height*Math.min(1,visibleLines/lineCount)));
     const thumbTop=top+Math.max(0,Math.min(1,scrollRatio))*(height-thumbHeight);

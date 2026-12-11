@@ -497,19 +497,26 @@ function highlightCode(text, name, matchSet) {
     if (rest.startsWith("/*")) { const e = rest.indexOf("*/"); const t = e < 0 ? rest : rest.slice(0, e + 2); push(t, "tok-com"); i += t.length; continue; }
     if (fam === "py" && rest[0] === "#") { const e = rest.indexOf("\n"); const t = e < 0 ? rest : rest.slice(0, e); push(t, "tok-com"); i += t.length; continue; }
     if (fam === "html" && rest.startsWith("<!--")) { const e = rest.indexOf("-->"); const t = e < 0 ? rest : rest.slice(0, e + 3); push(t, "tok-com"); i += t.length; continue; }
-    // tags HTML
+    // Consume an entire HTML tag, then highlight embedded CSS/JS in its own language.
     if (fam === "html" && rest[0] === "<") {
-      const m = rest.match(/^<\/?|^<|^[a-zA-Z][\w-]*|^[^<>\s]+|^\s+|^>/);
-      if (rest.startsWith("</")) { push("</", "tok-tag"); i += 2; continue; }
-      if (rest[0] === "<") { push("<", "tok-tag"); i++; continue; }
-      if (rest[0] === ">") { push(">", "tok-tag"); i++; continue; }
-      const nm = rest.match(/^[a-zA-Z][\w-]*/);
-      if (nm && /^[ \t\r\n]*$/.test(out.slice(-2)) === false || nm) {
-        // nome da tag logo após '<' ou '</'
-        const prev = text[i - 1];
-        push(nm[0], (prev === "<" || (prev === "/" )) ? "tok-tag" : "tok-prop"); i += nm[0].length; continue;
+      const tag=rest.match(/^<\/?[A-Za-z][^>]*>|^<![^>]*>/);
+      if(tag){
+        const raw=tag[0];
+        out+=raw.replace(/(&|<|>)|("[^"\n]*"|'[^'\n]*')|([A-Za-z_:][\w:.-]*)/g,(part,punctuation,string,word,offset)=>{
+          if(punctuation)return escHtml(part);
+          const cls=string?'tok-str':(/^<\/?$/.test(raw.slice(0,offset))||raw.startsWith('<!')?'tok-tag':'tok-prop');
+          return `<span class="${cls}">${escHtml(part)}</span>`;
+        });
+        i+=raw.length;
+        const embedded=raw.match(/^<(script|style)\b/i);
+        if(embedded){
+          const end=new RegExp('</'+embedded[1]+'\\s*>','i').exec(text.slice(i));
+          const body=end?text.slice(i,i+end.index):text.slice(i);
+          out+=highlightCode(body,embedded[1].toLowerCase()==='style'?'inline.css':/application\/(?:ld\+)?json/i.test(raw)?'inline.json':'inline.js').slice(0,-1);
+          i+=body.length;
+        }
+        continue;
       }
-      push(rest[0]); i++; continue;
     }
     // strings
     const q = rest[0];
@@ -666,28 +673,14 @@ function renderMinimap() {
   const mm = $("#minimap");
   if (settings.minimap === false || !isReal(active)) { mm.style.display = "none"; return; }
   mm.style.display = "";
-  const lines = editor.value.split("\n");
+  const lines=editor.value.split("\n");
   const layout=currentMinimapLayout();
-  const step=Math.max(1,Math.ceil(lines.length/layout.sampleCount));
-  const sampled=[];
-  for(let i=0;i<lines.length;i+=step)sampled.push(lines[i]);
-  let maxChars = 20;
-  sampled.forEach((l) => { maxChars = Math.max(maxChars, l.replace(/\t/g, " ".repeat(settings.tab)).length); });
-  maxChars=Math.min(160,maxChars);
-  const pitch=layout.height/Math.max(1,sampled.length);
-  const barH = Math.max(1, pitch * 0.62);
-  const gap = Math.max(0, pitch - barH);
-  let html = "";
-  sampled.forEach((line) => {
-    if (!line.trim()) { html += `<div class="mm-line" style="height:${barH}px;margin-bottom:${gap}px"></div>`; return; }
-    const segs = minimapSegments(line.slice(0,160))
-      .map((s) => `<span class="mm-seg" style="width:${(s.text.length / maxChars * 100).toFixed(2)}%;background:${s.color}"></span>`)
-      .join("");
-    html += `<div class="mm-line" style="height:${barH}px;margin-bottom:${gap}px">${segs}</div>`;
-  });
-  $("#minimapInner").innerHTML = html;
-  $("#minimapInner").style.top=layout.top+"px";
-  $("#minimapInner").style.height=layout.height+"px";
+  // Same syntax tokens as the editor, preserving indentation and actual glyphs.
+  const inner=$("#minimapInner");
+  inner.innerHTML='<pre class="mm-code">'+highlightCode(editor.value,active)+'</pre>';
+  inner.style.top=layout.top+"px";
+  inner.style.height=layout.height+"px";
+  inner.firstElementChild.style.transform='scaleY('+layout.height/(lines.length*3)+')';
   renderMinimapIssues();
   positionMinimapView();
 }
@@ -699,6 +692,7 @@ function currentMinimapLayout(){
 function positionMinimapView(){
   const mm=$("#minimap"),view=$("#minimapView");if(mm.style.display==="none")return;
   const layout=currentMinimapLayout();
+  view.hidden=editor.scrollHeight<=editor.clientHeight+1;
   view.style.height=layout.thumbHeight+"px";view.style.top=layout.thumbTop+"px";
   mm.setAttribute("aria-valuemax",String(layout.lineCount));mm.setAttribute("aria-valuenow",String(currentLnCol().ln));
   mm.setAttribute("aria-valuetext",`Linha ${currentLnCol().ln} de ${layout.lineCount}`);
