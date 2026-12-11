@@ -331,3 +331,16 @@ body.light .tok-match{background:#add6ff}
 #shortcutsList .sc-row:hover{background:var(--hover)}
 #shortcutsList .sc-row span:last-child{white-space:nowrap;color:var(--muted)}
 #shortcutsList .sc-row kbd{color:var(--fg)}
+
+/* Sharp local SVG icons, consistent optical sizes across editor surfaces. */
+.fic{flex-basis:18px;width:18px;height:18px}
+.fic img{display:block;width:18px;height:18px;object-fit:contain;flex:none}
+.tab .fic{flex-basis:18px}
+#breadcrumbs .fic{flex-basis:16px;width:16px;height:16px}
+#breadcrumbs .fic img{width:16px;height:16px}
+.ext-ic img{display:block;width:24px;height:24px;object-fit:contain}
+#activity button{color:#a6a6a6;transition:color 120ms ease,background-color 120ms ease}
+#activity .activity-glyph{display:block;width:24px;height:24px;flex:none}
+#activity button:hover{background:color-mix(in srgb,var(--fg) 7%,transparent)}
+#activity button:focus-visible{outline:1px solid var(--accent);outline-offset:-3px}
+body.light #activity button.active{color:var(--fg);box-shadow:inset 2px 0 0 var(--accent)}

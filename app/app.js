@@ -438,44 +438,43 @@ function langOf(name) {
   return { js: "JavaScript", mjs: "JavaScript", ts: "TypeScript", py: "Python", html: "HTML", htm: "HTML",
            css: "CSS", json: "JSON", md: "Markdown", txt: "Texto" }[ext] || "Texto";
 }
-/* Ícones SVG estilo Seti/Codicons do VS Code (documento dobrado + sigla da linguagem). */
+/* Local MIT-licensed Material file icons; attribution in icons/SOURCES.md. */
 const FILE_ICONS = {
-  js: ["#e8d44d", "JS", "#3f3a05", 5.4], mjs: ["#e8d44d", "JS", "#3f3a05", 5.4],
-  ts: ["#3178c6", "TS", "#ffffff", 5.4], tsx: ["#3178c6", "TS", "#ffffff", 5.4],
-  html: ["#e34c26", "</>", "#ffffff", 5], htm: ["#e34c26", "</>", "#ffffff", 5],
-  css: ["#2f9be8", "#", "#ffffff", 7.5],
-  json: ["#c9b458", "{}", "#3d3604", 6],
-  md: ["#519aba", "MD", "#ffffff", 5.4],
-  py: ["#3572a5", "Py", "#ffd343", 6],
-  txt: ["#8b949e", "", "#ffffff", 5],
-  png: ["#a371f7", "IMG", "#ffffff", 4.4], jpg: ["#a371f7", "IMG", "#ffffff", 4.4],
-  yml: ["#cb3837", "YML", "#ffffff", 4.4], yaml: ["#cb3837", "YML", "#ffffff", 4.4],
-  sh: ["#8b949e", "$_", "#ffffff", 5.4],
+  js: "javascript", mjs: "javascript", cjs: "javascript",
+  ts: "typescript", mts: "typescript", cts: "typescript", tsx: "react_ts", jsx: "react",
+  html: "html", htm: "html", css: "css", scss: "css", sass: "css", less: "css",
+  json: "json", jsonc: "json", md: "markdown", mdx: "markdown", py: "python", pyw: "python",
+  png: "image", jpg: "image", jpeg: "image", gif: "image", webp: "image", ico: "image", avif: "image", svg: "svg",
+  yml: "yaml", yaml: "yaml", sh: "console", bash: "console", ps1: "console", bat: "console", cmd: "console",
+  java: "java", c: "c", h: "c", cpp: "cpp", hpp: "cpp", cs: "csharp", go: "go", rs: "rust",
+  vue: "vue", svelte: "svelte", toml: "settings", ini: "settings", env: "settings", config: "settings",
 };
-function fileIconHTML(path) {
-  const ext = (path.split(".").pop() || "").toLowerCase();
-  const [fill, label, txtColor, fs] = FILE_ICONS[ext] || ["#8b949e", "", "#ffffff", 5];
-  const inner = label
-    ? `<text x="8" y="11.6" text-anchor="middle" font-size="${fs}" font-weight="700" font-family="Consolas,monospace" fill="${txtColor}">${label}</text>`
-    : `<path d="M5.8 7h4.4M5.8 9.6h4.4M5.8 12.2h3" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>`;
-  const pyDots = ext === "py" ? '<circle cx="11.4" cy="4.9" r="1.15" fill="#ffd343"/><circle cx="5.4" cy="12.4" r="1.15" fill="#ffd343" opacity=".85"/>' : "";
-  return `<span class="fic"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M4.5 1.5h4.8l3.2 3.2v9.8h-8z" fill="${fill}"/><path d="M9.3 1.5v3.2h3.2z" fill="#ffffff" opacity=".72"/>${inner}${pyDots}</svg></span>`;
+function iconImageHTML(icon, className = "fic") {
+  return `<span class="${className}" aria-hidden="true"><img src="icons/${icon}.svg" width="18" height="18" alt="" draggable="false"></span>`;
 }
-function folderIconHTML() {
-  return `<span class="fic"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M1.5 3.8a1 1 0 0 1 1-1h3l1.8 2h6.2a1 1 0 0 1 1 1v6.7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z" fill="#72808e"/><path d="M1.5 6.4h13l-1.1 5.3a1 1 0 0 1-1 .8H3.4a1 1 0 0 1-1-1.3z" fill="#9db0c0"/></svg></span>`;
+function fileIconHTML(path) {
+  const name = path.replace(/\\/g, "/").split("/").pop().toLowerCase();
+  const ext = (name.split(".").pop() || "").toLowerCase();
+  let icon = FILE_ICONS[ext] || "document";
+  if (/^readme(?:\.|$)/.test(name)) icon = "readme";
+  else if (/^(package(?:-lock)?\.json|npm-shrinkwrap\.json|\.npmrc)$/.test(name)) icon = "npm";
+  else if (/^(dockerfile|docker-compose|compose\.ya?ml)/.test(name)) icon = "docker";
+  else if (/^\.git/.test(name)) icon = "git";
+  else if (/^(\.env|tsconfig|jsconfig|vite\.config|eslint|\.eslintrc|prettier|\.prettier)/.test(name)) icon = "settings";
+  return iconImageHTML(icon);
+}
+function folderIconHTML(path = "") {
+  const name = path.split("/").pop().toLowerCase();
+  const icon = ({src:"folder-src",public:"folder-public",config:"folder-config",node_modules:"folder-node",".github":"folder-github",test:"folder-test",tests:"folder-test","__tests__":"folder-test"})[name] || "folder-base";
+  return iconImageHTML(icon);
 }
 function appIconHTML(size) {
   const s = size || 15;
   return `<svg viewBox="0 0 24 24" width="${s}" height="${s}"><path d="M5.5 3.5 12 12l-6.5 8.5" fill="none" stroke="#23a9f2" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 3.5 12 12l6.5 8.5" fill="none" stroke="#007acc" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 function extIconHTML(kind) {
-  if (kind === "git")
-    return '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#f26d4f" stroke-width="1.9" stroke-linecap="round"><circle cx="6" cy="5.5" r="2.3"/><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="7.5" r="2.3"/><path d="M6 7.8v8.4M18 9.8c0 4.6-5.8 3.1-9.3 5.3"/></svg>';
-  if (kind === "py")
-    return '<svg viewBox="0 0 24 24" width="19" height="19"><circle cx="9" cy="8" r="4.6" fill="none" stroke="#4b8bbe" stroke-width="2"/><circle cx="15" cy="16" r="4.6" fill="none" stroke="#ffd343" stroke-width="2"/></svg>';
-  if (kind === "css")
-    return '<svg viewBox="0 0 24 24" width="19" height="19"><text x="12" y="17.5" text-anchor="middle" font-size="16" font-weight="700" font-family="Consolas,monospace" fill="#42a5f5">#</text></svg>';
-  return '<svg viewBox="0 0 24 24" width="19" height="19"><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Consolas,monospace" fill="#7dd3fc">{}</text></svg>';
+  const icon = ({git:"git", py:"python", css:"css"})[kind] || "json";
+  return `<img src="icons/${icon}.svg" width="24" height="24" alt="" aria-hidden="true" draggable="false">`;
 }
 function escHtml(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
@@ -753,7 +752,7 @@ function renderTree() {
         el.tabIndex = 0;
         el.dataset.kind = "folder"; el.dataset.path = full; el.dataset.depth = depth;
         el.style.paddingLeft = (6 + depth * 13) + "px";
-        el.innerHTML = `<span class="chev-s">⌄</span>${folderIconHTML()}<span>${escHtml(dir)}</span>`;
+        el.innerHTML = `<span class="chev-s">⌄</span>${folderIconHTML(full)}<span>${escHtml(dir)}</span>`;
         el.onclick = () => {
           selectedTree = { path: full, kind: "folder" };
           const chev = el.querySelector(".chev-s");
